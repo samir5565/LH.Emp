@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="نظام إدارة قاعدة بيانات العملاء">
+    <meta name="author" content="Ahmed Samir">
+    <title>نظام إدارة العملاء</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --background-color: #f5f7fa;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --hover-color: #2980b9;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #1abc9c;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            flex-direction: row-reverse;
+        }
+
+        .logo {
+            height: 50px;
+            margin-right: 15px;
+        }
+
+        .brand-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .taskbar ul {
+            list-style-type: none;
+            display: flex;
+            gap: 10px;
+            flex-direction: row-reverse;
+        }
+
+        .taskbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-direction: row-reverse;
+        }
+
+        .taskbar a:hover, .taskbar .active a {
+            background-color: var(--secondary-color);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        /* Styles for Customers List Section */
+        .search-container {
+            background-color: var(--primary-color);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            display: block;
+            transition: var(--transition);
+        }
+
+        .search-box:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-family: 'Tajawal', sans-serif;
+            flex-direction: row-reverse;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-info {
+            background-color: var(--info-color);
+            color: white;
+        }
+
+        .customers-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .customer-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--secondary-color);
+            position: relative;
+        }
+
+        .customer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .customer-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .customer-company {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .customer-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        .customer-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: flex-end;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+            flex-direction: row-reverse;
+        }
+
+        .action-btn.edit {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .action-btn.delete {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .action-btn.details {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .close {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-family: 'Tajawal', sans-serif;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .password-toggle {
+            position: relative;
+        }
+
+        .password-toggle-icon {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #777;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success-color);
+            color: white;
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background-color: var(--danger-color);
+        }
+
+        .toast i {
+            font-size: 1.2rem;
+        }
+
+        .footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .taskbar ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <nav class="taskbar">
+            <ul>
+                <li><a href="009settings.html"><i class="fas fa-tasks"></i>الإعدادات</a></li> 
+                <li><a href="008reports.html"><i class="fas fa-tasks"></i>التقارير</a></li>                
+                <li><a href="007messages.html"><i class="fas fa-tasks"></i>الرسائل</a></li>
+                <li><a href="006tasks.html"><i class="fas fa-tasks"></i> المهام اليومية</a></li>
+                <li><a href="005office Tasks.html"><i class="fas fa-tasks"></i>بيان أعمال المكتب</a></li>
+                <li class="active"><a href="003clients-list.htm"><i class="fas fa-users"></i>العملاء</a></li>
+
+            </ul>
+        </nav>
+        <div class="logo-container">
+            <img src="logo.png" alt="شعار الشركة" class="logo">
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن عميل بالاسم أو رقم الضريبي..." oninput="filterCustomers()">
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-success" id="addCustomerBtn">
+                <i class="fas fa-plus"></i> إضافة عميل جديد
+            </button>
+            <button class="btn btn-primary" id="refreshBtn">
+                <i class="fas fa-sync-alt"></i> تحديث القائمة
+            </button>
+        </div>
+
+        <div>
+            <h2 class="section-title">قائمة العملاء</h2>
+            <div id="customersContainer" class="customers-container">
+                <!-- سيتم ملء العملاء هنا عبر JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal لإضافة عميل -->
+    <div id="addCustomerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة عميل جديد</h3>
+                <span class="close" id="closeAddModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addCustomerForm">
+                    <div class="form-group">
+                        <label for="newCustomerName">اسم العميل:</label>
+                        <input type="text" id="newCustomerName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newCustomerCompany">نوع الشركة:</label>
+                        <select id="newCustomerCompany" class="form-control" required>
+                            <option value="فردي">فردي</option>
+                            <option value="تضامن">تضامن</option>
+                            <option value="مساهمة">مساهمة</option>
+                            <option value="ذات مسؤولية">ذات مسؤولية</option>
+                            <option value="شخص واحد">شخص واحد</option>
+                            <option value="توصية بسيطة">توصية بسيطة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="newCustomerTaxNumber">رقم التسجيل الضريبي:</label>
+                        <input type="text" id="newCustomerTaxNumber" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newTaxFileNumber">رقم الملف الضريبي:</label>
+                        <input type="text" id="newTaxFileNumber" class="form-control">
+                    </div>
+                    <div class="form-group password-toggle">
+                        <label for="addPassword">كلمة المرور:</label>
+                        <input type="password" id="addPassword" class="form-control" required>
+                        <i class="fas fa-eye password-toggle-icon" onclick="togglePassword('addPassword', this)"></i>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-warning" id="cancelAddCustomer">إلغاء</button>
+                        <button type="submit" class="btn btn-success" id="submitAddCustomer">حفظ العميل</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal لتعديل عميل -->
+    <div id="editCustomerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">تعديل بيانات العميل</h3>
+                <span class="close" id="closeEditModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editCustomerForm">
+                    <input type="hidden" id="editCustomerId">
+                    <div class="form-group">
+                        <label for="editCustomerName">اسم العميل:</label>
+                        <input type="text" id="editCustomerName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCustomerCompany">نوع الشركة:</label>
+                        <select id="editCustomerCompany" class="form-control" required>
+                            <option value="فردي">فردي</option>
+                            <option value="تضامن">تضامن</option>
+                            <option value="مساهمة">مساهمة</option>
+                            <option value="ذات مسؤولية">ذات مسؤولية</option>
+                            <option value="شخص واحد">شخص واحد</option>
+                            <option value="توصية بسيطة">توصية بسيطة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCustomerTaxNumber">رقم التسجيل الضريبي:</label>
+                        <input type="text" id="editCustomerTaxNumber" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaxFileNumber">رقم الملف الضريبي:</label>
+                        <input type="text" id="editTaxFileNumber" class="form-control">
+                    </div>
+                    <div class="form-group password-toggle">
+                        <label for="editPassword">كلمة المرور:</label>
+                        <input type="password" id="editPassword" class="form-control" required>
+                        <i class="fas fa-eye password-toggle-icon" onclick="togglePassword('editPassword', this)"></i>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-warning" id="cancelEditCustomer">إلغاء</button>
+                        <button type="submit" class="btn btn-success" id="submitEditCustomer">حفظ التعديلات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal لحذف عميل -->
+    <div id="deleteCustomerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">حذف العميل</h3>
+                <span class="close" id="closeDeleteModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="deleteCustomerForm">
+                    <input type="hidden" id="deleteCustomerId">
+                    <p id="deleteConfirmationText">هل أنت متأكد أنك تريد حذف هذا العميل؟</p>
+                    <div class="form-group password-toggle">
+                        <label for="deletePassword">كلمة المرور:</label>
+                        <input type="password" id="deletePassword" class="form-control" required>
+                        <i class="fas fa-eye password-toggle-icon" onclick="togglePassword('deletePassword', this)"></i>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-warning" id="cancelDeleteCustomer">إلغاء</button>
+                        <button type="submit" class="btn btn-danger" id="submitDeleteCustomer">حذف العميل</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">تمت العملية بنجاح</span>
+    </div>
+
+    <div class="footer">
+        <p>جميع الحقوق محفوظة Leadrs-House &copy; <span id="currentYear"></span></p>
+        <p>Designed by Ahmed Samir</p>
+    </div>
+
+    <script>
+        // كلمة المرور المطلوبة
+        const REQUIRED_PASSWORD = "5565";
+        let customers = [];
+        let currentEditingCustomerId = null;
+
+        // العناصر الرئيسية
+        const elements = {
+            addCustomerBtn: document.getElementById('addCustomerBtn'),
+            refreshBtn: document.getElementById('refreshBtn'),
+            closeAddModal: document.getElementById('closeAddModal'),
+            cancelAddCustomer: document.getElementById('cancelAddCustomer'),
+            addCustomerForm: document.getElementById('addCustomerForm'),
+            submitAddCustomer: document.getElementById('submitAddCustomer'),
+            addCustomerModal: document.getElementById('addCustomerModal'),
+            editCustomerModal: document.getElementById('editCustomerModal'),
+            closeEditModal: document.getElementById('closeEditModal'),
+            cancelEditCustomer: document.getElementById('cancelEditCustomer'),
+            editCustomerForm: document.getElementById('editCustomerForm'),
+            submitEditCustomer: document.getElementById('submitEditCustomer'),
+            deleteCustomerModal: document.getElementById('deleteCustomerModal'),
+            closeDeleteModal: document.getElementById('closeDeleteModal'),
+            cancelDeleteCustomer: document.getElementById('cancelDeleteCustomer'),
+            deleteCustomerForm: document.getElementById('deleteCustomerForm'),
+            submitDeleteCustomer: document.getElementById('submitDeleteCustomer'),
+            customersContainer: document.getElementById('customersContainer'),
+            searchInput: document.getElementById('searchInput'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage'),
+            currentYear: document.getElementById('currentYear')
+        };
+
+        // عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // تعيين السنة الحالية
+            elements.currentYear.textContent = new Date().getFullYear();
+            
+            // تحميل بيانات العملاء من localStorage
+            loadCustomers();
+            
+            // تعيين معالج الأحداث
+            setupEventListeners();
+            
+            // عرض العملاء
+            displayCustomers(customers);
+        });
+
+        // تحميل بيانات العملاء
+        function loadCustomers() {
+            const savedCustomers = localStorage.getItem('customers');
+            if (savedCustomers) {
+                customers = JSON.parse(savedCustomers);
+            } else {
+                // بيانات افتراضية إذا لم توجد بيانات محفوظة
+                customers = [
+                    { 
+                        id: 1, 
+                        name: "محمد فتحي محمد Leaders-House", 
+                        company: "فردي", 
+                        taxNumber: "123456789", 
+                        taxFileNumber: "TF12345",
+                        taxUser: "taxuser1",
+                        taxPassword: "taxpass123",
+                        taxEmail: "tax@example.com",
+                        sapUser: "sapuser1",
+                        sapPassword: "sappass123",
+                        invoiceEmail: "invoice@example.com",
+                        invoicePassword: "invoicepass123",
+                        tokenPassword: "tokenpass123",
+                        workPassword: "workpass123",
+                        taxFileData: {
+                            companyType: "فردي",
+                            internationalCode: "EG123",
+                            authority: "مأمورية القاهرة",
+                            startDate: "2023-01-01",
+                            expiryDate: "2023-12-31"
+                        },
+                        commercialRegisterData: {
+                            number: "CR12345",
+                            unifiedNumber: "UN12345",
+                            office: "القاهرة",
+                            expiryDate: "2023-12-31"
+                        },
+                        exportCardData: {
+                            number: "EX12345",
+                            startDate: "2023-01-01",
+                            expiryDate: "2023-12-31"
+                        },
+                        importCardData: {
+                            number: "IM12345",
+                            startDate: "2023-01-01",
+                            expiryDate: "2023-12-31"
+                        },
+                        boardMembersData: {
+                            members: [
+                                { name: "محمد فتحي", id: "123456789", nationality: "مصري", position: "مدير", capitalShare: "30%" },
+                                { name: "أحمد سامي", id: "987654321", nationality: "مصري", position: "نائب مدير", capitalShare: "25%" },
+                                { name: "علي حسن", id: "456789123", nationality: "مصري", position: "عضو", capitalShare: "20%" },
+                                { name: "محمود عبدالله", id: "321654987", nationality: "مصري", position: "عضو", capitalShare: "15%" },
+                                { name: "خالد محمد", id: "789123456", nationality: "مصري", position: "عضو", capitalShare: "10%" }
+                            ],
+                            expiryDate: "2023-12-31"
+                        }
+                    },
+                    { 
+                        id: 2, 
+                        name: "ايمن السيد محمد عمران", 
+                        company: "فردي", 
+                        taxNumber: "987654321", 
+                        taxFileNumber: "TF98765",
+                        taxUser: "taxuser2",
+                        taxPassword: "taxpass456",
+                        taxEmail: "tax2@example.com",
+                        sapUser: "sapuser2",
+                        sapPassword: "sappass456",
+                        invoiceEmail: "invoice2@example.com",
+                        invoicePassword: "invoicepass456",
+                        tokenPassword: "tokenpass456",
+                        workPassword: "workpass456",
+                        taxFileData: {
+                            companyType: "تضامن",
+                            internationalCode: "EG456",
+                            authority: "مأمورية الجيزة",
+                            startDate: "2023-01-01",
+                            expiryDate: "2023-12-31"
+                        },
+                        commercialRegisterData: {
+                            number: "CR67890",
+                            unifiedNumber: "UN67890",
+                            office: "الجيزة",
+                            expiryDate: "2023-12-31"
+                        },
+                        exportCardData: {
+                            number: "EX67890",
+                            startDate: "2023-01-01",
+                            expiryDate: "2023-12-31"
+                        },
+                        importCardData: {
+                            number: "IM67890",
+                            startDate: "2023-01-01",
+                            expiryDate: "2023-12-31"
+                        },
+                        boardMembersData: {
+                            members: [
+                                { name: "ايمن السيد", id: "987654321", nationality: "مصري", position: "مدير", capitalShare: "40%" },
+                                { name: "محمد عمران", id: "123456789", nationality: "مصري", position: "نائب مدير", capitalShare: "30%" },
+                                { name: "أحمد علي", id: "456789123", nationality: "مصري", position: "عضو", capitalShare: "20%" },
+                                { name: "سامح عبدالرحمن", id: "321654987", nationality: "مصري", position: "عضو", capitalShare: "10%" }
+                            ],
+                            expiryDate: "2023-12-31"
+                        }
+                    }
+                ];
+                saveCustomers();
+            }
+        }
+
+        // حفظ بيانات العملاء في localStorage
+        function saveCustomers() {
+            localStorage.setItem('customers', JSON.stringify(customers));
+        }
+
+        // تعيين معالج الأحداث
+        function setupEventListeners() {
+            // أزرار فتح النماذج
+            elements.addCustomerBtn.addEventListener('click', showAddCustomerModal);
+            elements.refreshBtn.addEventListener('click', refreshPage);
+
+            // أزرار إغلاق النماذج
+            elements.closeAddModal.addEventListener('click', hideAddCustomerModal);
+            elements.cancelAddCustomer.addEventListener('click', hideAddCustomerModal);
+            elements.closeEditModal.addEventListener('click', hideEditCustomerModal);
+            elements.cancelEditCustomer.addEventListener('click', hideEditCustomerModal);
+            elements.closeDeleteModal.addEventListener('click', hideDeleteCustomerModal);
+            elements.cancelDeleteCustomer.addEventListener('click', hideDeleteCustomerModal);
+
+            // معالجة إرسال النماذج
+            elements.addCustomerForm.addEventListener('submit', handleAddCustomer);
+            elements.editCustomerForm.addEventListener('submit', handleEditCustomer);
+            elements.deleteCustomerForm.addEventListener('submit', handleDeleteCustomer);
+
+            // إغلاق النماذج عند النقر خارجها
+            window.addEventListener('click', function(event) {
+                if (event.target === elements.addCustomerModal) {
+                    hideAddCustomerModal();
+                }
+                if (event.target === elements.editCustomerModal) {
+                    hideEditCustomerModal();
+                }
+                if (event.target === elements.deleteCustomerModal) {
+                    hideDeleteCustomerModal();
+                }
+            });
+        }
+
+        // تبديل عرض كلمة المرور
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // تحديث الصفحة
+        function refreshPage() {
+            displayCustomers(customers);
+            showToast('تم تحديث قائمة العملاء بنجاح');
+        }
+
+        // عرض العملاء
+        function displayCustomers(customersToDisplay) {
+            elements.customersContainer.innerHTML = '';
+            
+            if (customersToDisplay.length === 0) {
+                elements.customersContainer.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-users-slash" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                        <p>لا يوجد عملاء لعرضهم</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            customersToDisplay.forEach(customer => {
+                const card = document.createElement('div');
+                card.className = 'customer-card';
+                card.innerHTML = `
+                    <div class="customer-name">${customer.name}</div>
+                    <div class="customer-company">${customer.company}</div>
+                    <div class="customer-meta">
+                        <span>الرقم الضريبي: ${customer.taxNumber || 'غير محدد'}</span>
+                        <span>رقم الملف: ${customer.taxFileNumber || 'غير محدد'}</span>
+                    </div>
+                    <div class="customer-actions">
+                        <button class="action-btn details" onclick="viewCustomerDetails(${customer.id})">
+                            <i class="fas fa-eye"></i> التفاصيل
+                        </button>
+                        <button class="action-btn edit" onclick="editCustomer(${customer.id})">
+                            <i class="fas fa-edit"></i> تعديل
+                        </button>
+                        <button class="action-btn delete" onclick="confirmDeleteCustomer(${customer.id}, '${customer.name}')">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </div>
+                `;
+                elements.customersContainer.appendChild(card);
+            });
+        }
+
+        // عرض تفاصيل العميل (انتقال إلى صفحة التفاصيل)
+        function viewCustomerDetails(customerId) {
+            localStorage.setItem('selectedCustomerId', customerId);
+            window.location.href = '004client-details.html';
+        }
+
+        // فلترة العملاء
+        function filterCustomers() {
+            const searchTerm = elements.searchInput.value.trim().toLowerCase();
+            const filteredCustomers = customers.filter(customer =>
+                customer.name.toLowerCase().includes(searchTerm) ||
+                customer.company.toLowerCase().includes(searchTerm) ||
+                (customer.taxNumber && customer.taxNumber.includes(searchTerm)) ||
+                (customer.taxFileNumber && customer.taxFileNumber.toLowerCase().includes(searchTerm))
+            );
+            displayCustomers(filteredCustomers);
+        }
+
+        // عرض Toast Notification
+        function showToast(message, isError = false) {
+            elements.toastMessage.textContent = message;
+            elements.toast.classList.toggle('error', isError);
+            elements.toast.classList.add('show');
+            
+            setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // عرض نموذج إضافة عميل
+        function showAddCustomerModal() {
+            elements.addCustomerModal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // إخفاء نموذج إضافة عميل
+        function hideAddCustomerModal() {
+            elements.addCustomerModal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+            elements.addCustomerForm.reset();
+        }
+
+        // عرض نموذج تعديل عميل
+        function editCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) {
+                showToast('العميل غير موجود!', true);
+                return;
+            }
+
+            currentEditingCustomerId = customerId;
+            document.getElementById('editCustomerId').value = customerId;
+            document.getElementById('editCustomerName').value = customer.name;
+            document.getElementById('editCustomerCompany').value = customer.company;
+            document.getElementById('editCustomerTaxNumber').value = customer.taxNumber;
+            document.getElementById('editTaxFileNumber').value = customer.taxFileNumber;
+            document.getElementById('editPassword').value = '';
+
+            elements.editCustomerModal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // إخفاء نموذج تعديل عميل
+        function hideEditCustomerModal() {
+            elements.editCustomerModal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+            elements.editCustomerForm.reset();
+            currentEditingCustomerId = null;
+        }
+
+        // عرض نموذج تأكيد حذف عميل
+        function confirmDeleteCustomer(customerId, customerName) {
+            document.getElementById('deleteCustomerId').value = customerId;
+            document.getElementById('deleteConfirmationText').textContent = `هل أنت متأكد أنك تريد حذف العميل "${customerName}"؟`;
+            document.getElementById('deletePassword').value = '';
+            
+            elements.deleteCustomerModal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // إخفاء نموذج حذف عميل
+        function hideDeleteCustomerModal() {
+            elements.deleteCustomerModal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+            elements.deleteCustomerForm.reset();
+        }
+
+        // معالجة إضافة عميل
+        function handleAddCustomer(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('addPassword').value;
+            if (password !== REQUIRED_PASSWORD) {
+                showToast('كلمة المرور غير صحيحة!', true);
+                return;
+            }
+            
+            const name = document.getElementById('newCustomerName').value.trim();
+            const company = document.getElementById('newCustomerCompany').value;
+            const taxNumber = document.getElementById('newCustomerTaxNumber').value.trim();
+            const taxFileNumber = document.getElementById('newTaxFileNumber').value.trim();
+            
+            if (!name || !company || !taxNumber) {
+                showToast('الرجاء إدخال جميع البيانات المطلوبة!', true);
+                return;
+            }
+
+            // التحقق من عدم تكرار رقم التسجيل الضريبي
+            const taxNumberExists = customers.some(c => c.taxNumber === taxNumber);
+            if (taxNumberExists) {
+                showToast('رقم التسجيل الضريبي مسجل بالفعل!', true);
+                return;
+            }
+
+            // إنشاء معرف فريد للعميل الجديد
+            const newId = customers.length > 0 ? Math.max(...customers.map(c => c.id)) + 1 : 1;
+
+            const newCustomer = {
+                id: newId,
+                name: name,
+                company: company,
+                taxNumber: taxNumber,
+                taxFileNumber: taxFileNumber || "غير محدد",
+                taxUser: "",
+                taxPassword: "",
+                taxEmail: "",
+                sapUser: "",
+                sapPassword: "",
+                invoiceEmail: "",
+                invoicePassword: "",
+                tokenPassword: "",
+                workPassword: "",
+                taxFileData: null,
+                commercialRegisterData: null,
+                exportCardData: null,
+                importCardData: null,
+                boardMembersData: null
+            };
+
+            customers.push(newCustomer);
+            saveCustomers();
+            displayCustomers(customers);
+            hideAddCustomerModal();
+            showToast('تمت إضافة العميل بنجاح!');
+        }
+
+        // معالجة تعديل عميل
+        function handleEditCustomer(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('editPassword').value;
+            if (password !== REQUIRED_PASSWORD) {
+                showToast('كلمة المرور غير صحيحة!', true);
+                return;
+            }
+            
+            const customerId = parseInt(document.getElementById('editCustomerId').value);
+            const name = document.getElementById('editCustomerName').value.trim();
+            const company = document.getElementById('editCustomerCompany').value;
+            const taxNumber = document.getElementById('editCustomerTaxNumber').value.trim();
+            const taxFileNumber = document.getElementById('editTaxFileNumber').value.trim();
+            
+            if (!name || !company || !taxNumber) {
+                showToast('الرجاء إدخال جميع البيانات المطلوبة!', true);
+                return;
+            }
+
+            // البحث عن العميل في المصفوفة
+            const customerIndex = customers.findIndex(c => c.id === customerId);
+            if (customerIndex === -1) {
+                showToast('العميل غير موجود!', true);
+                return;
+            }
+
+            // التحقق من عدم تكرار رقم التسجيل الضريبي (باستثناء العميل الحالي)
+            const taxNumberExists = customers.some(c => c.taxNumber === taxNumber && c.id !== customerId);
+            if (taxNumberExists) {
+                showToast('رقم التسجيل الضريبي مسجل بالفعل لعميل آخر!', true);
+                return;
+            }
+
+            // تحديث بيانات العميل
+            customers[customerIndex] = {
+                ...customers[customerIndex],
+                name: name,
+                company: company,
+                taxNumber: taxNumber,
+                taxFileNumber: taxFileNumber || "غير محدد"
+            };
+
+            saveCustomers();
+            displayCustomers(customers);
+            hideEditCustomerModal();
+            showToast('تم تحديث بيانات العميل بنجاح!');
+        }
+
+        // معالجة حذف العميل
+        function handleDeleteCustomer(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('deletePassword').value;
+            if (password !== REQUIRED_PASSWORD) {
+                showToast('كلمة المرور غير صحيحة!', true);
+                return;
+            }
+            
+            const customerId = parseInt(document.getElementById('deleteCustomerId').value);
+            
+            // البحث عن العميل في المصفوفة
+            const customerIndex = customers.findIndex(c => c.id === customerId);
+            if (customerIndex === -1) {
+                showToast('العميل غير موجود!', true);
+                return;
+            }
+
+            // حذف العميل
+            customers.splice(customerIndex, 1);
+            saveCustomers();
+            displayCustomers(customers);
+            hideDeleteCustomerModal();
+            showToast('تم حذف العميل بنجاح!');
+        }
+    </script>
+</body>
+</html>

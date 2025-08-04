@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة مهام الموظفين</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --background-color: #f5f5f5;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --hover-color: #2980b9;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --message-color: #e3f2fd;
+        }
+        
+        body {
+            font-family: "Cairo", sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            direction: ltr;
+        }
+        
+        .logo {
+            height: 50px;
+        }
+        
+        .taskbar {
+            direction: rtl;
+        }
+        
+        .taskbar ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+        
+        .taskbar li {
+            margin-left: 20px;
+        }
+        
+        .taskbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .taskbar a:hover, .taskbar .active a {
+            background-color: var(--secondary-color);
+        }
+        
+        .main-container {
+            min-height: calc(100vh - 120px);
+        }
+        
+        .content-area {
+            padding: 20px;
+            overflow-x: auto;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            margin-left: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .tab.active {
+            background-color: var(--card-bg);
+            border-color: #ddd;
+            border-bottom-color: var(--card-bg);
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .tasks-container {
+            margin: 10px auto;
+            padding: 10px;
+            width: 100%;
+        }
+        
+        .task-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            direction: rtl;
+        }
+        
+        .search-bar {
+            display: flex;
+        }
+        
+        .search-bar input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            width: 300px;
+        }
+        
+        .search-bar button {
+            padding: 0 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+        
+        .add-task {
+            padding: 10px 20px;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .tasks-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            table-layout: auto;
+            font-size: 0.9em;
+        }
+        
+        .tasks-table th, .tasks-table td {
+            padding: 8px 10px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+            word-wrap: break-word;
+        }
+        
+        .tasks-table th {
+            background-color: var(--primary-color);
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        
+        .tasks-table tr:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .attachment-link {
+            color: var(--secondary-color);
+            text-decoration: none;
+            display: block;
+            margin: 2px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100px;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            margin: 0 3px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .edit-btn {
+            background-color: var(--secondary-color);
+        }
+        
+        .transfer-btn {
+            background-color: var(--warning-color);
+        }
+        
+        .delete-btn {
+            background-color: var(--danger-color);
+        }
+        
+        .view-btn {
+            background-color: var(--success-color);
+        }
+        
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        .status-pending {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .status-completed {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .status-in-progress {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .status-transferred {
+            background-color: #9b59b6;
+            color: white;
+        }
+        
+        .status-overdue {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 25px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 800px;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .close {
+            color: #aaa;
+            float: left;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            text-align: left;
+            margin-top: 20px;
+        }
+        
+        .submit-btn {
+            padding: 10px 20px;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .cancel-btn {
+            padding: 10px 20px;
+            background-color: #ccc;
+            color: #333;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 8px;
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .no-attachment {
+            color: #999;
+            font-style: italic;
+        }
+        
+        .employee-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .employee-list li {
+            padding: 8px 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .employee-list li:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .employee-list li.selected {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .password-prompt {
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .password-prompt input {
+            margin: 10px 0;
+            padding: 8px;
+            width: 80%;
+        }
+        
+        .password-prompt button {
+            margin: 5px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .password-prompt .confirm-btn {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .password-prompt .cancel-btn {
+            background-color: #ccc;
+        }
+        
+        /* تحسينات للجدول لجعله متجاوبًا */
+        @media (max-width: 1200px) {
+            .tasks-table {
+                font-size: 0.85em;
+            }
+            
+            .tasks-table th, .tasks-table td {
+                padding: 6px 8px;
+            }
+            
+            .action-btn {
+                padding: 3px 6px;
+                margin: 0 2px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .tasks-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            
+            .taskbar ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .taskbar li {
+                margin: 5px;
+            }
+            
+            .task-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .search-bar {
+                width: 100%;
+            }
+            
+            .search-bar input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-container">
+            <img src="logo.png" alt="شعار الشركة" class="logo">
+        </div>
+        <nav class="taskbar">
+            <ul>
+                <li class="active"><a href="003clients-list.htm"><i class="fas fa-users"></i>العملاء</a></li>
+                <li><a href="005office Tasks.html"><i class="fas fa-tasks"></i>بيان أعمال المكتب</a></li>
+                <li><a href="006tasks.html"><i class="fas fa-tasks"></i> المهام اليومية</a></li>
+                <li><a href="007messages.html"><i class="fas fa-tasks"></i>الرسائل</a></li>
+                <li><a href="008reports.html"><i class="fas fa-tasks"></i>التقارير</a></li>                
+                <li><a href="009settings.html"><i class="fas fa-tasks"></i>الإعدادات</a></li> 
+            </ul>
+        </nav>
+    </div>
+    
+    <div class="main-container">
+        <div class="content-area">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('tasks')">المهام</div>
+                <div class="tab" onclick="switchTab('reports')">تقارير المهام</div>
+            </div>
+            
+            <div id="tasksTab" class="tab-content active">
+                <div class="tasks-container">
+                    <div class="task-controls">
+                        <div class="search-bar">
+                            <input type="text" id="searchInput" placeholder="ابحث في المهام...">
+                            <button onclick="searchTasks()"><i class="fas fa-search"></i></button>
+                        </div>
+                        <div>
+                            <button class="add-task" onclick="showAddTaskForm()">
+                                <i class="fas fa-plus"></i> إضافة مهمة جديدة
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <table class="tasks-table">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>اسم الموظف</th>
+                                <th>اسم العميل</th>
+                                <th>جهة المهمة</th>
+                                <th>العمل المطلوب</th>
+                                <th>الرسوم المدفوعة (ج.م)</th>
+                                <th>الرسوم المؤجلة (ج.م)</th>
+                                <th>ملاحظات</th>
+                                <th>المرفقات</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasksTableBody">
+                            <!-- سيتم ملء المهام عبر JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="reportsTab" class="tab-content">
+                <div class="reports-container">
+                    <h2>تقارير المهام</h2>
+                    <div id="tasksReports">
+                        <!-- سيتم ملء التقارير عبر JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج إضافة/تعديل مهمة -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideTaskForm()">&times;</span>
+            <h2 id="modalTitle">إضافة مهمة جديدة</h2>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="employeeName">اسم الموظف:</label>
+                        <select id="employeeName" required>
+                            <option value="">اختر موظف...</option>
+                            <option value="محمد فتحي">محمد فتحي</option>
+                            <option value="سمير محمود">سمير محمود</option>
+                            <option value="أحمد عبدالسلام">أحمد عبدالسلام</option>
+                            <option value="مها عادل">مها عادل</option>
+                            <option value="نادية لطفي">نادية لطفي</option>
+                            <option value="منة الله حبشي">منة الله حبشي</option>
+                            <option value="نورهان خميس">نورهان خميس</option>
+                            <option value="هبة الله عاشور">هبة الله عاشور</option>
+                            <option value="نادية هاني">نادية هاني</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="clientName">اسم العميل:</label>
+                        <input type="text" id="clientName" required placeholder="أدخل اسم العميل">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDepartment">جهة المهمة:</label>
+                        <input type="text" id="taskDepartment" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDueDate">تاريخ التسليم:</label>
+                        <input type="date" id="taskDueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPaidFees">الرسوم المدفوعة (ج.م):</label>
+                        <input type="number" id="taskPaidFees">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPendingFees">الرسوم المؤجلة (ج.م):</label>
+                        <input type="number" id="taskPendingFees">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">العمل المطلوب إنجازه:</label>
+                    <textarea id="taskDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="taskNotes">ملاحظات:</label>
+                    <textarea id="taskNotes"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="taskAttachments">المرفقات:</label>
+                    <input type="file" id="taskAttachments" multiple>
+                </div>
+                <div class="form-group">
+                    <label for="taskStatus">حالة المهمة:</label>
+                    <select id="taskStatus">
+                        <option value="pending">قيد الانتظار</option>
+                        <option value="in-progress">قيد التنفيذ</option>
+                        <option value="completed">مكتملة</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="submit-btn" onclick="saveTask()">حفظ</button>
+                    <button type="button" class="cancel-btn" onclick="hideTaskForm()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نموذج تحويل المهمة -->
+    <div id="transferModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 500px;">
+            <span class="close" onclick="hideTransferForm()">&times;</span>
+            <h2>تحويل المهمة إلى موظف آخر</h2>
+            <div class="form-group">
+                <label>الموظف الحالي:</label>
+                <input type="text" id="currentEmployee" readonly>
+            </div>
+            <div class="form-group">
+                <label>اختر الموظف الجديد:</label>
+                <select id="transferEmployee" class="form-control">
+                    <option value="">اختر موظف...</option>
+                    <option value="محمد فتحي">محمد فتحي</option>
+                    <option value="سمير محمود">سمير محمود</option>
+                    <option value="أحمد عبدالسلام">أحمد عبدالسلام</option>
+                    <option value="مها عادل">مها عادل</option>
+                    <option value="نادية لطفي">نادية لطفي</option>
+                    <option value="منة الله حبشي">منة الله حبشي</option>
+                    <option value="نورهان خميس">نورهان خميس</option>
+                    <option value="هبة الله عاشور">هبة الله عاشور</option>
+                    <option value="نادية هاني">نادية هاني</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="transferReason">سبب التحويل:</label>
+                <textarea id="transferReason" placeholder="أدخل سبب تحويل المهمة..."></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="submit-btn" onclick="confirmTransfer()">تحويل المهمة</button>
+                <button class="cancel-btn" onclick="hideTransferForm()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج طلب كلمة المرور للحذف -->
+    <div id="deleteModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="password-prompt">
+                <h3>تأكيد الحذف</h3>
+                <p>هل أنت متأكد من رغبتك في حذف هذه المهمة؟ هذا الإجراء لا يمكن التراجع عنه.</p>
+                <div>
+                    <button class="confirm-btn" onclick="confirmDelete()">تأكيد الحذف</button>
+                    <button class="cancel-btn" onclick="cancelDelete()">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج عرض المهمة -->
+    <div id="viewTaskModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="hideViewTask()">&times;</span>
+            <h2>تفاصيل المهمة</h2>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>الموظف:</label>
+                    <p id="viewEmployee"></p>
+                </div>
+                <div class="form-group">
+                    <label>العميل:</label>
+                    <p id="viewClient"></p>
+                </div>
+                <div class="form-group">
+                    <label>جهة المهمة:</label>
+                    <p id="viewDepartment"></p>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ التسليم:</label>
+                    <p id="viewDueDate"></p>
+                </div>
+                <div class="form-group">
+                    <label>الرسوم المدفوعة:</label>
+                    <p id="viewPaidFees"></p>
+                </div>
+                <div class="form-group">
+                    <label>الرسوم المؤجلة:</label>
+                    <p id="viewPendingFees"></p>
+                </div>
+                <div class="form-group">
+                    <label>الحالة:</label>
+                    <p id="viewStatus"></p>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>العمل المطلوب:</label>
+                <p id="viewDescription"></p>
+            </div>
+            <div class="form-group">
+                <label>ملاحظات:</label>
+                <p id="viewNotes"></p>
+            </div>
+            <div class="form-group">
+                <label>المرفقات:</label>
+                <div id="viewAttachments"></div>
+            </div>
+            <div class="form-actions">
+                <button class="submit-btn" onclick="hideViewTask()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>جميع الحقوق محفوظة Leadrs-House &copy; 2025</p>
+        <p>Designed by Mohamed & Ahmed Samir</p>
+    </div>
+
+    <script>
+        // مفتاح التخزين في localStorage
+        const TASKS_STORAGE_KEY = 'employeeTasks';
+        
+        // بيانات الموظفين والعملاء
+        const employees = [
+            "محمد فتحي", "سمير محمود", "أحمد عبدالسلام", "مها عادل", 
+            "نادية لطفي", "منة الله حبشي", "نورهان خميس", "هبة الله عاشور", "نادية هاني"
+        ];
+        
+        let currentTaskId = null;
+        let taskToDelete = null;
+        let taskToTransfer = null;
+        
+        // تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // تهيئة بيانات أولية إذا لم تكن موجودة
+            if (!localStorage.getItem(TASKS_STORAGE_KEY)) {
+                initializeSampleTasks();
+            }
+            
+            updateTasksTable();
+        });
+        
+        // تهيئة بيانات أولية
+        function initializeSampleTasks() {
+            const sampleTasks = [
+                {
+                    id: 1,
+                    date: "15/06/2023",
+                    employee: "محمد فتحي",
+                    employeePosition: "أخصائي تسويق",
+                    employeeImage: "https://placehold.co/40x40",
+                    client: "شركة التقنية المتحدة",
+                    department: "إدارة التسويق",
+                    description: "إعداد خطة تسويقية ربع سنوية",
+                    notes: "يجب أن تشمل الخطة تحليل السوق واستراتيجية التواصل مع العملاء",
+                    paidFees: "10,000",
+                    pendingFees: "5,000",
+                    attachments: [
+                        { name: "الخطة.pdf", type: "pdf" },
+                        { name: "التحليل.docx", type: "word" }
+                    ],
+                    status: "completed",
+                    transferredTo: ""
+                },
+                {
+                    id: 2,
+                    date: "18/06/2023",
+                    employee: "مها عادل",
+                    employeePosition: "مصممة جرافيك",
+                    employeeImage: "https://placehold.co/40x40",
+                    client: "مؤسسة المستقبل",
+                    department: "إدارة التصميم",
+                    description: "تصميم شعار جديد للحملة",
+                    notes: "يجب أن يعكس الشعار قيم الشركة الأساسية والابتكار",
+                    paidFees: "7,500",
+                    pendingFees: "0",
+                    attachments: [
+                        { name: "الشعار.png", type: "image" }
+                    ],
+                    status: "pending",
+                    transferredTo: ""
+                },
+                {
+                    id: 3,
+                    date: "20/06/2023",
+                    employee: "أحمد عبدالسلام",
+                    employeePosition: "محاسب",
+                    employeeImage: "https://placehold.co/40x40",
+                    client: "شركة النهضة",
+                    department: "الإدارة المالية",
+                    description: "مراجعة البيانات المالية للربع الأول",
+                    notes: "تم تحويل المهمة من الموظف محمد علي بسبب الضغط الكبير على العمل",
+                    paidFees: "15,000",
+                    pendingFees: "0",
+                    attachments: [
+                        { name: "البيانات.xlsx", type: "excel" },
+                        { name: "التقرير.pdf", type: "pdf" },
+                        { name: "الملاحظات.docx", type: "word" }
+                    ],
+                    status: "transferred",
+                    transferredTo: "محمد علي"
+                },
+                {
+                    id: 4,
+                    date: "10/06/2023",
+                    employee: "نادية لطفي",
+                    employeePosition: "مدير مشاريع",
+                    employeeImage: "https://placehold.co/40x40",
+                    client: "شركة الرواد",
+                    department: "إدارة المشاريع",
+                    description: "إعداد عقد اتفاقية شراكة",
+                    notes: "المهمة متأخرة عن الموعد المحدد، يجب الإنتهاء منها اليوم لتفادي التأخير",
+                    paidFees: "20,000",
+                    pendingFees: "10,000",
+                    attachments: [
+                        { name: "العقد.docx", type: "word" }
+                    ],
+                    status: "overdue",
+                    transferredTo: ""
+                }
+            ];
+            
+            saveTasksToStorage(sampleTasks);
+        }
+        
+        // الحصول على المهام من localStorage
+        function getTasksFromStorage() {
+            const tasksJson = localStorage.getItem(TASKS_STORAGE_KEY);
+            return tasksJson ? JSON.parse(tasksJson) : [];
+        }
+        
+        // حفظ المهام في localStorage
+        function saveTasksToStorage(tasks) {
+            localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+        }
+        
+        // عرض نموذج إضافة مهمة
+        function showAddTaskForm() {
+            document.getElementById('modalTitle').textContent = 'إضافة مهمة جديدة';
+            document.getElementById('taskId').value = '';
+            document.getElementById('taskModal').style.display = 'block';
+            document.getElementById('taskForm').reset();
+            currentTaskId = null;
+        }
+        
+        // عرض نموذج تعديل مهمة
+        function editTask(id) {
+            const tasks = getTasksFromStorage();
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            
+            document.getElementById('modalTitle').textContent = 'تعديل المهمة';
+            document.getElementById('taskId').value = task.id;
+            document.getElementById('employeeName').value = task.employee;
+            document.getElementById('clientName').value = task.client;
+            document.getElementById('taskDepartment').value = task.department;
+            document.getElementById('taskDueDate').value = task.date; // في تطبيق حقيقي، سيكون هناك تاريخ تسليم منفصل
+            document.getElementById('taskDescription').value = task.description;
+            document.getElementById('taskPaidFees').value = task.paidFees.replace(',', '');
+            document.getElementById('taskPendingFees').value = task.pendingFees.replace(',', '');
+            document.getElementById('taskNotes').value = task.notes;
+            document.getElementById('taskStatus').value = task.status;
+            
+            document.getElementById('taskModal').style.display = 'block';
+            currentTaskId = id;
+        }
+        
+        // إخفاء نموذج المهمة
+        function hideTaskForm() {
+            document.getElementById('taskModal').style.display = 'none';
+        }
+        
+        // حفظ المهمة
+        function saveTask() {
+            const employee = document.getElementById('employeeName').value;
+            const client = document.getElementById('clientName').value;
+            const department = document.getElementById('taskDepartment').value;
+            const dueDate = document.getElementById('taskDueDate').value;
+            const description = document.getElementById('taskDescription').value;
+            const paidFees = document.getElementById('taskPaidFees').value;
+            const pendingFees = document.getElementById('taskPendingFees').value;
+            const notes = document.getElementById('taskNotes').value;
+            const status = document.getElementById('taskStatus').value;
+            
+            if (!employee || !client || !department || !description) {
+                alert('الرجاء إدخال جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // تنسيق التاريخ كـ DD/MM/YYYY
+            const today = new Date();
+            const formattedDate = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
+            
+            // إنشاء/تعديل المهمة
+            const taskData = {
+                id: currentTaskId || Date.now(),
+                date: formattedDate,
+                employee: employee,
+                employeePosition: employee === 'أحمد محمد' ? 'أخصائي تسويق' : 
+                                     employee === 'سارة عبدالله' ? 'مصممة جرافيك' :
+                                     employee === 'خالد سعيد' ? 'محاسب' : 'مدير مشاريع',
+                employeeImage: "https://placehold.co/40x40",
+                client: client,
+                department: department,
+                description: description,
+                notes: notes,
+                paidFees: paidFees ? parseInt(paidFees).toLocaleString() : '0',
+                pendingFees: pendingFees ? parseInt(pendingFees).toLocaleString() : '0',
+                attachments: [], // في تطبيق حقيقي، سيتم التعامل مع تحميل الملفات
+                status: status,
+                transferredTo: ""
+            };
+            
+            const tasks = getTasksFromStorage();
+            
+            if (currentTaskId) {
+                // تعديل المهمة الموجودة
+                const index = tasks.findIndex(t => t.id === currentTaskId);
+                if (index !== -1) {
+                    tasks[index] = taskData;
+                }
+            } else {
+                // إضافة مهمة جديدة
+                tasks.unshift(taskData);
+            }
+            
+            saveTasksToStorage(tasks);
+            updateTasksTable();
+            hideTaskForm();
+            alert(currentTaskId ? "تم تعديل المهمة بنجاح!" : "تمت إضافة المهمة بنجاح!");
+        }
+        
+        // عرض نموذج تحويل المهمة
+        function showTransferForm(id) {
+            const tasks = getTasksFromStorage();
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            
+            taskToTransfer = id;
+            document.getElementById('currentEmployee').value = task.employee;
+            document.getElementById('transferModal').style.display = 'block';
+        }
+        
+        // تأكيد تحويل المهمة
+        function confirmTransfer() {
+            const employee = document.getElementById('transferEmployee').value;
+            const reason = document.getElementById('transferReason').value.trim();
+            
+            if (!employee) {
+                alert('الرجاء اختيار موظف لتحويل المهمة إليه');
+                return;
+            }
+            
+            if (!reason) {
+                alert('الرجاء إدخال سبب التحويل');
+                return;
+            }
+            
+            const tasks = getTasksFromStorage();
+            
+            // العثور على المهمة
+            const taskIndex = tasks.findIndex(t => t.id === taskToTransfer);
+            if (taskIndex === -1) return;
+            
+            // تحديث المهمة
+            tasks[taskIndex].status = 'transferred';
+            tasks[taskIndex].transferredTo = employee;
+            tasks[taskIndex].notes = `تم تحويل المهمة إلى ${employee} بسبب: ${reason}\n\n${tasks[taskIndex].notes}`;
+            
+            saveTasksToStorage(tasks);
+            updateTasksTable();
+            hideTransferForm();
+            alert(`تم تحويل المهمة إلى ${employee} بنجاح`);
+        }
+        
+        // إخفاء نموذج التحويل
+        function hideTransferForm() {
+            document.getElementById('transferModal').style.display = 'none';
+            document.getElementById('transferReason').value = '';
+            taskToTransfer = null;
+        }
+        
+        // طلب حذف مهمة
+        function deleteTask(id) {
+            taskToDelete = id;
+            document.getElementById('deleteModal').style.display = 'block';
+        }
+        
+        // تأكيد الحذف
+        function confirmDelete() {
+            const tasks = getTasksFromStorage();
+            const updatedTasks = tasks.filter(task => task.id !== taskToDelete);
+            saveTasksToStorage(updatedTasks);
+            updateTasksTable();
+            document.getElementById('deleteModal').style.display = 'none';
+            alert("تم حذف المهمة بنجاح!");
+        }
+        
+        // إلغاء الحذف
+        function cancelDelete() {
+            document.getElementById('deleteModal').style.display = 'none';
+            taskToDelete = null;
+        }
+        
+        // عرض تفاصيل المهمة
+        function viewTask(id) {
+            const tasks = getTasksFromStorage();
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            
+            document.getElementById('viewEmployee').textContent = task.employee;
+            document.getElementById('viewClient').textContent = task.client;
+            document.getElementById('viewDepartment').textContent = task.department;
+            document.getElementById('viewDueDate').textContent = task.date;
+            document.getElementById('viewPaidFees').textContent = task.paidFees + ' ج.م';
+            document.getElementById('viewPendingFees').textContent = task.pendingFees + ' ج.م';
+            document.getElementById('viewDescription').textContent = task.description;
+            document.getElementById('viewNotes').textContent = task.notes || 'لا يوجد ملاحظات';
+            
+            // عرض حالة المهمة
+            let statusText = '';
+            if (task.status === 'completed') {
+                statusText = 'مكتملة';
+            } else if (task.status === 'pending') {
+                statusText = 'قيد الانتظار';
+            } else if (task.status === 'transferred') {
+                statusText = `محولة إلى ${task.transferredTo}`;
+            } else if (task.status === 'overdue') {
+                statusText = 'متأخرة';
+            } else {
+                statusText = 'قيد التنفيذ';
+            }
+            document.getElementById('viewStatus').textContent = statusText;
+            
+            // عرض المرفقات
+            const attachmentsContainer = document.getElementById('viewAttachments');
+            attachmentsContainer.innerHTML = '';
+            
+            if (task.attachments && task.attachments.length > 0) {
+                task.attachments.forEach(attachment => {
+                    const attachmentLink = document.createElement('a');
+                    attachmentLink.href = '#';
+                    attachmentLink.className = 'attachment-link';
+                    attachmentLink.innerHTML = `<i class="fas ${getAttachmentIcon(attachment.type)}"></i> ${attachment.name}`;
+                    attachmentLink.onclick = () => viewAttachment(attachment.name);
+                    attachmentsContainer.appendChild(attachmentLink);
+                    attachmentsContainer.appendChild(document.createElement('br'));
+                });
+            } else {
+                attachmentsContainer.innerHTML = '<span class="no-attachment">لا يوجد مرفقات</span>';
+            }
+            
+            document.getElementById('viewTaskModal').style.display = 'block';
+        }
+        
+        // إخفاء عرض المهمة
+        function hideViewTask() {
+            document.getElementById('viewTaskModal').style.display = 'none';
+        }
+        
+        // عرض المرفق (وظيفة وهمية)
+        function viewAttachment(filename) {
+            alert(`سيتم فتح الملف: ${filename}\n\nفي تطبيق حقيقي، سيتم فتح الملف أو تنزيله.`);
+        }
+        
+        // الحصول على أيقونة المرفق
+        function getAttachmentIcon(type) {
+            switch(type) {
+                case 'pdf': return 'fa-file-pdf text-red-500';
+                case 'word': return 'fa-file-word text-blue-500';
+                case 'excel': return 'fa-file-excel text-green-500';
+                case 'image': return 'fa-file-image text-purple-500';
+                default: return 'fa-file text-gray-500';
+            }
+        }
+        
+        // البحث في المهام
+        function searchTasks() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const tasks = getTasksFromStorage();
+            const filteredTasks = tasks.filter(task => 
+                task.employee.toLowerCase().includes(searchTerm) ||
+                task.client.toLowerCase().includes(searchTerm) ||
+                task.department.toLowerCase().includes(searchTerm) ||
+                task.description.toLowerCase().includes(searchTerm) ||
+                (task.notes && task.notes.toLowerCase().includes(searchTerm))
+            );
+            
+            renderTasksTable(filteredTasks);
+        }
+        
+        // تبديل بين التبويبات
+        function switchTab(tabName) {
+            // إخفاء جميع المحتويات
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // إزالة التفعيل من جميع التبويبات
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // تفعيل التبويب المحدد
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            
+            // تحديث المحتوى حسب التبويب
+            if (tabName === 'reports') {
+                generateReports();
+            }
+        }
+        
+        // تحديث جدول المهام
+        function updateTasksTable() {
+            const tasks = getTasksFromStorage();
+            renderTasksTable(tasks);
+        }
+        
+        // عرض المهام في الجدول
+        function renderTasksTable(tasksToRender) {
+            const tbody = document.getElementById('tasksTableBody');
+            tbody.innerHTML = '';
+            
+            if (tasksToRender.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="11" style="text-align: center;">لا توجد مهام لعرضها</td>`;
+                tbody.appendChild(row);
+                return;
+            }
+            
+            // ترتيب المهام من الأحدث إلى الأقدم حسب التاريخ
+            const sortedTasks = [...tasksToRender].sort((a, b) => b.id - a.id);
+            
+            sortedTasks.forEach(task => {
+                const row = document.createElement('tr');
+                
+                // عرض كل المرفقات في خلية واحدة
+                const attachments = [];
+                if (task.attachments && task.attachments.length > 0) {
+                    task.attachments.forEach(attachment => {
+                        attachments.push(`<a href="#" class="attachment-link" onclick="viewAttachment('${attachment.name}')">
+                            <i class="fas ${getAttachmentIcon(attachment.type)}"></i> ${attachment.name}
+                        </a>`);
+                    });
+                }
+                
+                const attachmentsHtml = attachments.length > 0 ? 
+                    attachments.join('<br>') : 
+                    '<span class="no-attachment">لا يوجد</span>';
+                
+                // تحديد حالة المهمة
+                let statusBadge = '';
+                if (task.status === 'completed') {
+                    statusBadge = '<span class="status-badge status-completed">مكتملة</span>';
+                } else if (task.status === 'pending') {
+                    statusBadge = '<span class="status-badge status-pending">قيد الانتظار</span>';
+                } else if (task.status === 'transferred') {
+                    statusBadge = `<span class="status-badge status-transferred">محولة إلى ${task.transferredTo}</span>`;
+                } else if (task.status === 'overdue') {
+                    statusBadge = '<span class="status-badge status-overdue">متأخرة</span>';
+                } else {
+                    statusBadge = '<span class="status-badge status-in-progress">قيد التنفيذ</span>';
+                }
+                
+                row.innerHTML = `
+                    <td>${task.date}</td>
+                    <td>${task.employee}</td>
+                    <td>${task.client}</td>
+                    <td>${task.department}</td>
+                    <td>${task.description}</td>
+                    <td>${task.paidFees} ج.م</td>
+                    <td>${task.pendingFees} ج.م</td>
+                    <td>${task.notes || ''}</td>
+                    <td>${attachmentsHtml}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editTask(${task.id})" title="تعديل">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn transfer-btn" onclick="showTransferForm(${task.id})" title="تحويل">
+                            <i class="fas fa-exchange-alt"></i>
+                        </button>
+                        <button class="action-btn view-btn" onclick="viewTask(${task.id})" title="عرض">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteTask(${task.id})" title="حذف">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // توليد التقارير
+        function generateReports() {
+            const tasks = getTasksFromStorage();
+            const reportsContainer = document.getElementById('tasksReports');
+            
+            // تقرير المهام حسب الحالة
+            const statusCounts = {
+                pending: tasks.filter(t => t.status === 'pending').length,
+                inProgress: tasks.filter(t => t.status === 'in-progress').length,
+                completed: tasks.filter(t => t.status === 'completed').length,
+                transferred: tasks.filter(t => t.status === 'transferred').length,
+                overdue: tasks.filter(t => t.status === 'overdue').length
+            };
+            
+            // تقرير المهام حسب الموظف
+            const employeeTasks = {};
+            employees.forEach(emp => {
+                employeeTasks[emp] = tasks.filter(t => t.employee === emp).length;
+            });
+            
+            reportsContainer.innerHTML = `
+                <div style="background: white; padding: 20px; border-radius: 5px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <h3>إحصائيات المهام حسب الحالة</h3>
+                    <p>المهام قيد الانتظار: ${statusCounts.pending}</p>
+                    <p>المهام قيد التنفيذ: ${statusCounts.inProgress}</p>
+                    <p>المهام المكتملة: ${statusCounts.completed}</p>
+                    <p>المهام المحولة: ${statusCounts.transferred}</p>
+                    <p>المهام المتأخرة: ${statusCounts.overdue}</p>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 5px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <h3>توزيع المهام على الموظفين</h3>
+                    ${Object.entries(employeeTasks).map(([emp, count]) => `
+                        <p>${emp}: ${count} مهمة</p>
+                    `).join('')}
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <h3>آخر 5 مهام مضافة</h3>
+                    ${tasks.slice(0, 5).map(task => `
+                        <div style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <p><strong>${task.client}</strong> - ${task.description}</p>
+                            <p>مسؤول: ${task.employee} | الحالة: ${task.status}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // إغلاق النماذج عند النقر خارج المحتوى
+        window.onclick = function(event) {
+            const taskModal = document.getElementById('taskModal');
+            if (event.target == taskModal) {
+                hideTaskForm();
+            }
+            
+            const transferModal = document.getElementById('transferModal');
+            if (event.target == transferModal) {
+                hideTransferForm();
+            }
+            
+            const deleteModal = document.getElementById('deleteModal');
+            if (event.target == deleteModal) {
+                document.getElementById('deleteModal').style.display = 'none';
+            }
+            
+            const viewTaskModal = document.getElementById('viewTaskModal');
+            if (event.target == viewTaskModal) {
+                hideViewTask();
+            }
+        }
+    </script>
+</body>
+</html>

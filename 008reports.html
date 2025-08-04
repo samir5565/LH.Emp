@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام التقارير والإحصائيات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --background-color: #f5f5f5;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --hover-color: #2980b9;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+        }
+        
+        .rtl {
+            direction: rtl;
+        }
+        .ltr {
+            direction: ltr;
+        }
+        
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            direction: ltr;
+        }
+        
+        .logo {
+            height: 50px;
+        }
+        
+        .taskbar {
+            direction: rtl;
+        }
+        
+        .taskbar ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+        
+        .taskbar li {
+            margin-left: 20px;
+        }
+        
+        .taskbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .taskbar a:hover, .taskbar .active a {
+            background-color: var(--secondary-color);
+        }
+        
+        .lang-switcher {
+            color: white;
+            margin-right: 20px;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50 rtl">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-container">
+            <img src="logo.png" alt="Company Logo" class="logo">
+        </div>
+        <nav class="taskbar">
+            <ul>
+                <li class="active"><a href="003clients-list.htm"><i class="fas fa-users"></i>العملاء</a></li>
+                <li><a href="005office Tasks.html"><i class="fas fa-tasks"></i>بيان أعمال المكتب</a></li>
+                <li><a href="006tasks.html"><i class="fas fa-tasks"></i> المهام اليومية</a></li>
+                <li><a href="007messages.html"><i class="fas fa-tasks"></i>الرسائل</a></li>
+                <li><a href="008reports.html"><i class="fas fa-tasks"></i>التقارير</a></li>                
+                <li><a href="009settings.html"><i class="fas fa-tasks"></i>الإعدادات</a></li>         
+            </ul>
+        </nav>
+    </div>
+
+    <div class="min-h-screen flex">
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Navigation -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <div class="flex items-center">
+                        <h1 class="text-xl font-semibold text-gray-800 mr-4">التقارير والإحصائيات</h1>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="relative mx-4">
+                            <input type="text" class="w-64 px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="بحث..." id="searchInput">
+                            <button class="absolute left-0 top-0 h-full px-3 text-gray-500" id="searchBtn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <button class="mx-2 text-gray-500 relative" id="notificationsBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">3</span>
+                        </button>
+                        <div class="flex items-center mr-4">
+                            <img src="https://placehold.co/40x40" alt="Profile" class="w-8 h-8 rounded-full">
+                            <span class="mr-2 text-sm font-medium">محمد أحمد</span>
+                            <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">تقارير أداء الموظفين</h2>
+                    <div class="flex items-center">
+                        <select class="text-sm border border-gray-300 rounded px-2 py-1" id="reportPeriod">
+                            <option>هذا الشهر</option>
+                            <option>الربع الحالي</option>
+                            <option>هذه السنة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">الموظف</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" id="employeeFilter">
+                                <option value="">جميع الموظفين</option>
+                                <option>أحمد محمد</option>
+                                <option>سارة عبدالله</option>
+                                <option>خالد سعيد</option>
+                                <option>محمد علي</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">من تاريخ</label>
+                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" id="fromDateFilter">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">إلى تاريخ</label>
+                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" id="toDateFilter">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee Performance Reports -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-medium text-gray-900">أعلى الموظفين أداءً</h3>
+                        </div>
+                        <div class="space-y-4" id="topPerformersList">
+                            <!-- Top performers will be dynamically inserted here -->
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">إحصائيات المهام</h3>
+                        <div class="grid grid-cols-3 gap-4 text-center mb-6">
+                            <div>
+                                <div class="text-xl font-bold text-indigo-600" id="statsCompleted">45</div>
+                                <div class="text-sm text-gray-500">مهام مكتملة</div>
+                            </div>
+                            <div>
+                                <div class="text-xl font-bold text-yellow-600" id="statsInProgress">12</div>
+                                <div class="text-sm text-gray-500">قيد التنفيذ</div>
+                            </div>
+                            <div>
+                                <div class="text-xl font-bold text-red-600" id="statsOverdue">3</div>
+                                <div class="text-sm text-gray-500">متأخرة</div>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <div class="flex justify-between text-sm text-gray-500 mb-1">
+                                <span>الأداء الفردي</span>
+                                <span id="individualPerformance">78%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-600 h-2 rounded-full" style="width: 78%"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between text-sm text-gray-500 mb-1">
+                                <span>الأداء الجماعي</span>
+                                <span id="teamPerformance">92%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-green-600 h-2 rounded-full" style="width: 92%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks Reports -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">تقرير المهام</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                            <div class="text-blue-800 text-sm font-medium">المهام الكلية</div>
+                            <div class="text-2xl font-bold text-blue-800" id="totalTasks">127</div>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                            <div class="text-green-800 text-sm font-medium">مكتملة</div>
+                            <div class="text-2xl font-bold text-green-800" id="completedTasks">89</div>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-100">
+                            <div class="text-yellow-800 text-sm font-medium">قيد التنفيذ</div>
+                            <div class="text-2xl font-bold text-yellow-800" id="pendingTasks">23</div>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg border border-red-100">
+                            <div class="text-red-800 text-sm font-medium">متأخرة</div>
+                            <div class="text-2xl font-bold text-red-800" id="overdueTasks">15</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="tasksChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Employee Performance Chart -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">أداء الموظفين</h3>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Notifications Panel -->
+    <div class="fixed inset-0 overflow-hidden hidden" id="notificationsPanel">
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+            <div class="fixed inset-y-0 right-0 pl-10 max-w-full flex">
+                <div class="relative w-screen max-w-md">
+                    <div class="h-full flex flex-col bg-white shadow-xl overflow-y-scroll">
+                        <div class="flex-1 py-6 overflow-y-auto px-4 sm:px-6">
+                            <div class="flex items-start justify-between">
+                                <h2 class="text-lg font-medium text-gray-900">الإشعارات</h2>
+                                <div class="ml-3 h-7 flex items-center">
+                                    <button type="button" class="-m-2 p-2 text-gray-400 hover:text-gray-500" id="closeNotificationsBtn">
+                                        <span class="sr-only">Close panel</span>
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mt-8">
+                                <div class="flow-root">
+                                    <ul class="-my-6 divide-y divide-gray-200" id="notificationsList">
+                                        <!-- Notifications will be dynamically inserted here -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-200 py-6 px-4 sm:px-6">
+                            <div class="flex justify-between text-sm text-gray-500">
+                                <p>3 إشعارات جديدة</p>
+                                <button class="font-medium text-indigo-600 hover:text-indigo-500" id="markAllAsReadBtn">تعيين الكل كمقروء</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for the application
+        const topPerformers = [
+            {
+                name: "أحمد محمد",
+                performance: 98,
+                department: "التسويق",
+                completedTasks: 45,
+                pendingTasks: 3,
+                transferredTasks: 2
+            },
+            {
+                name: "سارة عبدالله",
+                performance: 95,
+                department: "التصميم",
+                completedTasks: 38,
+                pendingTasks: 5,
+                transferredTasks: 1
+            },
+            {
+                name: "خالد سعيد",
+                performance: 85,
+                department: "المحاسبة",
+                completedTasks: 32,
+                pendingTasks: 8,
+                transferredTasks: 3
+            },
+            {
+                name: "محمد علي",
+                performance: 78,
+                department: "المبيعات",
+                completedTasks: 28,
+                pendingTasks: 12,
+                transferredTasks: 5
+            }
+        ];
+
+        const notifications = [
+            {
+                id: 1,
+                title: "مهمة جديدة",
+                content: "تم تعيين مهمة جديدة لك من قبل المدير",
+                time: "منذ 10 دقائق",
+                isRead: false
+            },
+            {
+                id: 2,
+                title: "تحويل مهمة",
+                content: "تم تحويل مهمة إليك من زميلك أحمد محمد",
+                time: "منذ ساعة",
+                isRead: false
+            },
+            {
+                id: 3,
+                title: "رسالة جديدة",
+                content: "لديك رسالة جديدة من سارة عبدالله",
+                time: "منذ 3 ساعات",
+                isRead: false
+            }
+        ];
+
+        // DOM Elements
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+        const notificationsBtn = document.getElementById('notificationsBtn');
+        const closeNotificationsBtn = document.getElementById('closeNotificationsBtn');
+        const notificationsPanel = document.getElementById('notificationsPanel');
+        const markAllAsReadBtn = document.getElementById('markAllAsReadBtn');
+        const notificationsList = document.getElementById('notificationsList');
+        const topPerformersList = document.getElementById('topPerformersList');
+        const reportPeriod = document.getElementById('reportPeriod');
+        const employeeFilter = document.getElementById('employeeFilter');
+        const fromDateFilter = document.getElementById('fromDateFilter');
+        const toDateFilter = document.getElementById('toDateFilter');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load top performers
+            renderTopPerformers(topPerformers);
+            
+            // Load notifications
+            renderNotifications();
+            
+            // Initialize charts
+            initCharts();
+            
+            // Initialize event listeners
+            initEventListeners();
+        });
+
+        // Render top performers
+        function renderTopPerformers(performers) {
+            topPerformersList.innerHTML = '';
+            
+            performers.forEach(performer => {
+                const performerDiv = document.createElement('div');
+                performerDiv.className = 'flex items-center';
+                performerDiv.innerHTML = `
+                    <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center mr-3">
+                        <i class="fas fa-user text-indigo-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between">
+                            <span class="text-sm font-medium">${performer.name}</span>
+                            <span class="text-sm font-bold ${getPerformanceColorClass(performer.performance)}">${performer.performance}%</span>
+                        </div>
+                        <div class="text-xs text-gray-500">${performer.department}</div>
+                        <div class="w-full bg-gray-200 rounded-full h-1.5 mt-1">
+                            <div class="${getPerformanceColorClass(performer.performance, true)} h-1.5 rounded-full" style="width: ${performer.performance}%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>مكتملة: ${performer.completedTasks}</span>
+                            <span>قيد التنفيذ: ${performer.pendingTasks}</span>
+                            <span>محولة: ${performer.transferredTasks}</span>
+                        </div>
+                    </div>
+                `;
+                
+                topPerformersList.appendChild(performerDiv);
+            });
+        }
+
+        // Get performance color class
+        function getPerformanceColorClass(performance, isBg = false) {
+            if (performance >= 90) return isBg ? 'bg-green-600' : 'text-green-600';
+            if (performance >= 80) return isBg ? 'bg-yellow-600' : 'text-yellow-600';
+            return isBg ? 'bg-red-600' : 'text-red-600';
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Tasks Chart
+            const tasksCtx = document.getElementById('tasksChart').getContext('2d');
+            const tasksChart = new Chart(tasksCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+                    datasets: [
+                        {
+                            label: 'مكتملة',
+                            data: [12, 19, 15, 20, 18, 25],
+                            backgroundColor: '#10B981',
+                        },
+                        {
+                            label: 'قيد التنفيذ',
+                            data: [8, 11, 9, 7, 10, 12],
+                            backgroundColor: '#F59E0B',
+                        },
+                        {
+                            label: 'متأخرة',
+                            data: [3, 5, 2, 4, 3, 5],
+                            backgroundColor: '#EF4444',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: false,
+                        },
+                        y: {
+                            stacked: false,
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Performance Chart
+            const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+            const performanceChart = new Chart(performanceCtx, {
+                type: 'line',
+                data: {
+                    labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+                    datasets: [
+                        {
+                            label: 'أحمد محمد',
+                            data: [85, 88, 90, 92, 95, 98],
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'سارة عبدالله',
+                            data: [80, 85, 88, 90, 92, 95],
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'خالد سعيد',
+                            data: [75, 78, 80, 82, 83, 85],
+                            borderColor: '#F59E0B',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 70,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize event listeners
+        function initEventListeners() {
+            // Search functionality
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') performSearch();
+            });
+            
+            // Notifications panel
+            notificationsBtn.addEventListener('click', function() {
+                notificationsPanel.classList.remove('hidden');
+            });
+            
+            closeNotificationsBtn.addEventListener('click', function() {
+                notificationsPanel.classList.add('hidden');
+            });
+            
+            markAllAsReadBtn.addEventListener('click', function() {
+                notifications.forEach(n => n.isRead = true);
+                renderNotifications();
+                notificationsBtn.querySelector('span').classList.add('hidden');
+            });
+            
+            // Filters
+            reportPeriod.addEventListener('change', updateReports);
+            employeeFilter.addEventListener('change', updateReports);
+            fromDateFilter.addEventListener('change', updateReports);
+            toDateFilter.addEventListener('change', updateReports);
+        }
+
+        // Perform search
+        function performSearch() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            if (searchTerm === '') return;
+            
+            // In a real app, this would filter reports based on search term
+            alert('سيتم تطبيق البحث في تطبيق حقيقي');
+        }
+
+        // Update reports based on filters
+        function updateReports() {
+            // In a real app, this would fetch new data based on filters
+            alert('سيتم تحديث التقارير بناءً على الفلاتر في تطبيق حقيقي');
+        }
+
+        // Render notifications
+        function renderNotifications() {
+            notificationsList.innerHTML = '';
+            
+            notifications.forEach(notification => {
+                const notificationItem = document.createElement('li');
+                notificationItem.className = `py-4 ${notification.isRead ? '' : 'bg-blue-50'}`;
+                notificationItem.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 pt-1">
+                            <i class="fas fa-bell text-gray-400"></i>
+                        </div>
+                        <div class="flex-1 mr-4">
+                            <div class="flex justify-between">
+                                <h4 class="text-sm font-medium text-gray-900">${notification.title}</h4>
+                                <span class="text-xs text-gray-500">${notification.time}</span>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-1">${notification.content}</p>
+                        </div>
+                    </div>
+                `;
+                
+                notificationsList.appendChild(notificationItem);
+            });
+        }
+    </script>
+</body>
+</html>

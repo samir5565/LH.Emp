@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الرسائل الداخلية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --background-color: #f5f5f5;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --hover-color: #2980b9;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+        }
+        
+        .rtl {
+            direction: rtl;
+        }
+        .ltr {
+            direction: ltr;
+        }
+        
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            direction: ltr;
+        }
+        
+        .logo {
+            height: 50px;
+        }
+        
+        .taskbar {
+            direction: rtl;
+        }
+        
+        .taskbar ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+        
+        .taskbar li {
+            margin-left: 20px;
+        }
+        
+        .taskbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .taskbar a:hover, .taskbar .active a {
+            background-color: var(--secondary-color);
+        }
+        
+        .lang-switcher {
+            color: white;
+            margin-right: 20px;
+        }
+
+        .message-tab {
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .message-tab.active {
+            border-color: #4f46e5;
+            color: #4f46e5;
+        }
+        .message-tab:not(.active):hover {
+            color: #4b5563;
+            border-color: #d1d5db;
+        }
+        .message-content {
+            display: none;
+        }
+        .message-content.active {
+            display: block;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 rtl">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-container">
+            <img src="logo.png" alt="Company Logo" class="logo">
+        </div>
+        <nav class="taskbar">
+            <ul>
+                <li class="active"><a href="003clients-list.htm"><i class="fas fa-users"></i>العملاء</a></li>
+                <li><a href="005office Tasks.html"><i class="fas fa-tasks"></i>بيان أعمال المكتب</a></li>
+                <li><a href="006tasks.html"><i class="fas fa-tasks"></i> المهام اليومية</a></li>
+                <li><a href="007messages.html"><i class="fas fa-tasks"></i>الرسائل</a></li>
+                <li><a href="008reports.html"><i class="fas fa-tasks"></i>التقارير</a></li>                
+                <li><a href="009settings.html"><i class="fas fa-tasks"></i>الإعدادات</a></li>         
+            </ul>
+        </nav>
+    </div>
+
+    <div class="min-h-screen flex">
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Navigation -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <div class="flex items-center">
+                        <h1 class="text-xl font-semibold text-gray-800 mr-4">الرسائل الداخلية</h1>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="relative mx-4">
+                            <input type="text" class="w-64 px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="بحث..." id="searchInput">
+                            <button class="absolute left-0 top-0 h-full px-3 text-gray-500" id="searchBtn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <button class="mx-2 text-gray-500 relative" id="notificationsBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">3</span>
+                        </button>
+                        <div class="flex items-center mr-4">
+                            <img src="https://placehold.co/40x40" alt="Profile" class="w-8 h-8 rounded-full">
+                            <span class="mr-2 text-sm font-medium">محمد أحمد</span>
+                            <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">الرسائل الداخلية</h2>
+                    <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center" id="newMessageBtn">
+                        <i class="fas fa-plus ml-2"></i>
+                        رسالة جديدة
+                    </button>
+                </div>
+
+                <!-- Messages Section -->
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                    <div class="border-b border-gray-200">
+                        <nav class="flex -mb-px" id="messageTabs">
+                            <a href="#" class="w-1/4 py-4 px-1 text-center border-b-2 message-tab active" data-tab="all">الكل (5)</a>
+                            <a href="#" class="w-1/4 py-4 px-1 text-center border-b-2 message-tab" data-tab="inbox">الواردة (3)</a>
+                            <a href="#" class="w-1/4 py-4 px-1 text-center border-b-2 message-tab" data-tab="sent">الصادرة (2)</a>
+                            <a href="#" class="w-1/4 py-4 px-1 text-center border-b-2 message-tab" data-tab="unread">غير مقروءة (1)</a>
+                        </nav>
+                    </div>
+                    <div class="divide-y divide-gray-200" id="messageContent">
+                        <div class="message-content active" data-content="all">
+                            <!-- All messages will be inserted here -->
+                        </div>
+                        <div class="message-content" data-content="inbox">
+                            <!-- Inbox messages will be inserted here -->
+                        </div>
+                        <div class="message-content" data-content="sent">
+                            <!-- Sent messages will be inserted here -->
+                        </div>
+                        <div class="message-content" data-content="unread">
+                            <!-- Unread messages will be inserted here -->
+                        </div>
+                    </div>
+                    <div class="p-4 border-t border-gray-200">
+                        <div class="flex">
+                            <input type="text" id="newMessageInput" class="flex-1 px-3 py-2 border border-gray-300 rounded-r-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="اكتب رسالة جديدة...">
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-l-md" id="sendMessageBtn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New Message Modal -->
+                <div class="fixed inset-0 overflow-y-auto hidden" id="newMessageModal">
+                    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                        </div>
+                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                        <div class="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-right overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full sm:p-6">
+                            <div>
+                                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">رسالة جديدة</h3>
+                                <div class="grid grid-cols-1 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">إلى</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" id="messageRecipient">
+                                            <option value="">اختر موظف...</option>
+                                            <option value="أحمد محمد">أحمد محمد</option>
+                                            <option value="سارة عبدالله">سارة عبدالله</option>
+                                            <option value="خالد سعيد">خالد سعيد</option>
+                                            <option value="محمد علي">محمد علي</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">الموضوع</label>
+                                        <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" id="messageSubject">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">الرسالة</label>
+                                        <textarea class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" rows="4" id="messageContent"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">المرفقات</label>
+                                        <div class="flex items-center justify-center w-full">
+                                            <label for="messageAttachments" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                                <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                                    <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl mb-2"></i>
+                                                    <p class="mb-2 text-sm text-gray-500">اسحب وأسقط الملفات هنا أو انقر للاختيار</p>
+                                                    <p class="text-xs text-gray-500">PDF, DOCX, XLSX, JPG, PNG (حتى 10MB)</p>
+                                                </div>
+                                                <input id="messageAttachments" type="file" class="hidden" multiple>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
+                                <button type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:col-start-2 sm:text-sm" id="confirmSendMessageBtn">إرسال</button>
+                                <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:col-start-1 sm:text-sm" id="cancelSendMessageBtn">إلغاء</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Message Modal -->
+                <div class="fixed inset-0 overflow-y-auto hidden" id="viewMessageModal">
+                    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                        </div>
+                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                        <div class="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-right overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full sm:p-6">
+                            <div>
+                                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4" id="viewMessageSubject">موضوع الرسالة</h3>
+                                <div class="flex items-start mb-4">
+                                    <div class="flex-shrink-0">
+                                        <img class="h-10 w-10 rounded-full" src="https://placehold.co/40x40" alt="صورة المرسل" id="viewMessageSenderImage">
+                                    </div>
+                                    <div class="mr-4">
+                                        <div class="text-sm font-medium text-gray-900" id="viewMessageSender">المرسل</div>
+                                        <div class="text-sm text-gray-500" id="viewMessageDate">التاريخ</div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <p class="text-sm text-gray-900" id="viewMessageContent">محتوى الرسالة</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700 mb-2">المرفقات</p>
+                                    <div class="flex flex-wrap gap-2" id="viewMessageAttachments">
+                                        <!-- Attachments will be shown here -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-5 sm:mt-6 grid grid-cols-3 gap-3">
+                                <button type="button" class="inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm" id="replyMessageBtn">رد</button>
+                                <button type="button" class="inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:text-sm" id="forwardMessageBtn">تحويل</button>
+                                <button type="button" class="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm" id="closeViewMessageBtn">إغلاق</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Notifications Panel -->
+    <div class="fixed inset-0 overflow-hidden hidden" id="notificationsPanel">
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+            <div class="fixed inset-y-0 right-0 pl-10 max-w-full flex">
+                <div class="relative w-screen max-w-md">
+                    <div class="h-full flex flex-col bg-white shadow-xl overflow-y-scroll">
+                        <div class="flex-1 py-6 overflow-y-auto px-4 sm:px-6">
+                            <div class="flex items-start justify-between">
+                                <h2 class="text-lg font-medium text-gray-900">الإشعارات</h2>
+                                <div class="ml-3 h-7 flex items-center">
+                                    <button type="button" class="-m-2 p-2 text-gray-400 hover:text-gray-500" id="closeNotificationsBtn">
+                                        <span class="sr-only">Close panel</span>
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mt-8">
+                                <div class="flow-root">
+                                    <ul class="-my-6 divide-y divide-gray-200" id="notificationsList">
+                                        <!-- Notifications will be dynamically inserted here -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-200 py-6 px-4 sm:px-6">
+                            <div class="flex justify-between text-sm text-gray-500">
+                                <p>3 إشعارات جديدة</p>
+                                <button class="font-medium text-indigo-600 hover:text-indigo-500" id="markAllAsReadBtn">تعيين الكل كمقروء</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for the application
+        const messages = {
+            all: [
+                {
+                    id: 1,
+                    sender: "أحمد محمد",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "اليوم، 10:30 ص",
+                    subject: "مراجعة العرض التقديمي",
+                    content: "هل يمكنك مراجعة العرض التقديمي قبل الاجتماع غداً؟",
+                    isUnread: false,
+                    type: "inbox",
+                    attachments: []
+                },
+                {
+                    id: 2,
+                    sender: "سارة عبدالله",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "اليوم، 09:15 ص",
+                    subject: "تصميم الشعار الجديد",
+                    content: "لقد أنهيت تصميم الشعار الجديد، يرجى المراجعة",
+                    isUnread: true,
+                    type: "inbox",
+                    attachments: [
+                        { name: "الشعار.png", type: "image" }
+                    ]
+                },
+                {
+                    id: 3,
+                    sender: "محمد علي",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "بالأمس، 03:45 م",
+                    subject: "شكراً للمساعدة",
+                    content: "شكراً لك على مساعدتك في مهمة العميل الجديد",
+                    isUnread: false,
+                    type: "sent",
+                    attachments: []
+                },
+                {
+                    id: 4,
+                    sender: "فاطمة علي",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "بالأمس، 02:00 م",
+                    subject: "متابعة الاجتماع",
+                    content: "متابعة بخصوص اجتماع الأسبوع القادم.",
+                    isUnread: false,
+                    type: "inbox",
+                    attachments: []
+                },
+                {
+                    id: 5,
+                    sender: "ليلى خالد",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "منذ يومين، 11:00 ص",
+                    subject: "إرسال التقرير",
+                    content: "تم إرسال التقرير المطلوب.",
+                    isUnread: false,
+                    type: "sent",
+                    attachments: [
+                        { name: "التقرير.pdf", type: "pdf" }
+                    ]
+                }
+            ],
+            inbox: [
+                {
+                    id: 1,
+                    sender: "أحمد محمد",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "اليوم، 10:30 ص",
+                    subject: "مراجعة العرض التقديمي",
+                    content: "هل يمكنك مراجعة العرض التقديمي قبل الاجتماع غداً؟",
+                    isUnread: false,
+                    type: "inbox",
+                    attachments: []
+                },
+                {
+                    id: 2,
+                    sender: "سارة عبدالله",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "اليوم، 09:15 ص",
+                    subject: "تصميم الشعار الجديد",
+                    content: "لقد أنهيت تصميم الشعار الجديد، يرجى المراجعة",
+                    isUnread: true,
+                    type: "inbox",
+                    attachments: [
+                        { name: "الشعار.png", type: "image" }
+                    ]
+                },
+                {
+                    id: 4,
+                    sender: "فاطمة علي",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "بالأمس، 02:00 م",
+                    subject: "متابعة الاجتماع",
+                    content: "متابعة بخصوص اجتماع الأسبوع القادم.",
+                    isUnread: false,
+                    type: "inbox",
+                    attachments: []
+                }
+            ],
+            sent: [
+                {
+                    id: 3,
+                    sender: "محمد علي",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "بالأمس، 03:45 م",
+                    subject: "شكراً للمساعدة",
+                    content: "شكراً لك على مساعدتك في مهمة العميل الجديد",
+                    isUnread: false,
+                    type: "sent",
+                    attachments: []
+                },
+                {
+                    id: 5,
+                    sender: "ليلى خالد",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "منذ يومين، 11:00 ص",
+                    subject: "إرسال التقرير",
+                    content: "تم إرسال التقرير المطلوب.",
+                    isUnread: false,
+                    type: "sent",
+                    attachments: [
+                        { name: "التقرير.pdf", type: "pdf" }
+                    ]
+                }
+            ],
+            unread: [
+                {
+                    id: 2,
+                    sender: "سارة عبدالله",
+                    senderImage: "https://placehold.co/40x40",
+                    time: "اليوم، 09:15 ص",
+                    subject: "تصميم الشعار الجديد",
+                    content: "لقد أنهيت تصميم الشعار الجديد، يرجى المراجعة",
+                    isUnread: true,
+                    type: "inbox",
+                    attachments: [
+                        { name: "الشعار.png", type: "image" }
+                    ]
+                }
+            ]
+        };
+
+        const notifications = [
+            {
+                id: 1,
+                title: "مهمة جديدة",
+                content: "تم تعيين مهمة جديدة لك من قبل المدير",
+                time: "منذ 10 دقائق",
+                isRead: false
+            },
+            {
+                id: 2,
+                title: "تحويل مهمة",
+                content: "تم تحويل مهمة إليك من زميلك أحمد محمد",
+                time: "منذ ساعة",
+                isRead: false
+            },
+            {
+                id: 3,
+                title: "رسالة جديدة",
+                content: "لديك رسالة جديدة من سارة عبدالله",
+                time: "منذ 3 ساعات",
+                isRead: false
+            }
+        ];
+
+        // DOM Elements
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+        const notificationsBtn = document.getElementById('notificationsBtn');
+        const closeNotificationsBtn = document.getElementById('closeNotificationsBtn');
+        const notificationsPanel = document.getElementById('notificationsPanel');
+        const markAllAsReadBtn = document.getElementById('markAllAsReadBtn');
+        const notificationsList = document.getElementById('notificationsList');
+        const newMessageBtn = document.getElementById('newMessageBtn');
+        const newMessageModal = document.getElementById('newMessageModal');
+        const confirmSendMessageBtn = document.getElementById('confirmSendMessageBtn');
+        const cancelSendMessageBtn = document.getElementById('cancelSendMessageBtn');
+        const messageTabs = document.getElementById('messageTabs');
+        const messageContents = document.querySelectorAll('#messageContent .message-content');
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+        const newMessageInput = document.getElementById('newMessageInput');
+        const viewMessageModal = document.getElementById('viewMessageModal');
+        const replyMessageBtn = document.getElementById('replyMessageBtn');
+        const forwardMessageBtn = document.getElementById('forwardMessageBtn');
+        const closeViewMessageBtn = document.getElementById('closeViewMessageBtn');
+
+        // Current message being viewed
+        let currentMessageId = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load messages
+            renderMessages('all');
+            
+            // Load notifications
+            renderNotifications();
+            
+            // Initialize event listeners
+            initEventListeners();
+        });
+
+        // Render messages
+        function renderMessages(tab, customMessages = null) {
+            const messageContent = document.querySelector(`#messageContent [data-content="${tab}"]`);
+            
+            if (!messageContent) return;
+            
+            // Clear existing messages
+            messageContent.innerHTML = '';
+            
+            // Get messages to display
+            const messagesToDisplay = customMessages ? customMessages[tab] || [] : messages[tab];
+            
+            // Add messages for the selected tab
+            messagesToDisplay.forEach(message => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `p-4 ${message.isUnread ? 'bg-blue-50 hover:bg-blue-100' : 'hover:bg-gray-50'} cursor-pointer`;
+                messageDiv.innerHTML = `
+                    <div class="flex items-start" onclick="viewMessage(${message.id})">
+                        <div class="flex-shrink-0 pt-1">
+                            <img class="h-10 w-10 rounded-full" src="${message.senderImage}" alt="صورة ${message.sender}">
+                        </div>
+                        <div class="flex-1 mr-4">
+                            <div class="flex justify-between">
+                                <h4 class="text-sm font-medium text-gray-900">${message.subject}</h4>
+                                <span class="text-xs text-gray-500">${message.time}</span>
+                            </div>
+                            <div class="flex justify-between mt-1">
+                                <p class="text-sm text-gray-500">${message.sender}</p>
+                                ${message.attachments.length > 0 ? '<i class="fas fa-paperclip text-gray-400"></i>' : ''}
+                            </div>
+                            <p class="text-sm text-gray-500 mt-1">${message.content}</p>
+                        </div>
+                        ${message.isUnread ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">جديد</span>' : ''}
+                    </div>
+                `;
+                
+                messageContent.appendChild(messageDiv);
+            });
+        }
+
+        // View message details
+        function viewMessage(messageId) {
+            const message = messages.all.find(m => m.id === messageId);
+            if (!message) return;
+            
+            document.getElementById('viewMessageSubject').textContent = message.subject;
+            document.getElementById('viewMessageSender').textContent = message.sender;
+            document.getElementById('viewMessageSenderImage').src = message.senderImage;
+            document.getElementById('viewMessageDate').textContent = message.time;
+            document.getElementById('viewMessageContent').textContent = message.content;
+            
+            // Render attachments
+            const attachmentsContainer = document.getElementById('viewMessageAttachments');
+            attachmentsContainer.innerHTML = '';
+            
+            if (message.attachments && message.attachments.length > 0) {
+                message.attachments.forEach(attachment => {
+                    const attachmentBtn = document.createElement('button');
+                    attachmentBtn.className = 'inline-flex items-center px-3 py-1 border border-gray-300 rounded-md bg-gray-50 text-sm font-medium text-gray-700 hover:bg-gray-100';
+                    attachmentBtn.innerHTML = `
+                        <i class="fas ${getAttachmentIconClass(attachment.type)} mr-2"></i>
+                        ${attachment.name}
+                    `;
+                    attachmentBtn.onclick = function() { viewAttachment(attachment.name); };
+                    attachmentsContainer.appendChild(attachmentBtn);
+                });
+            } else {
+                attachmentsContainer.textContent = 'لا توجد مرفقات';
+            }
+            
+            // Mark as read if it was unread
+            if (message.isUnread) {
+                message.isUnread = false;
+                renderMessages('all');
+                renderMessages('inbox');
+                renderMessages('unread');
+            }
+            
+            // Set current message ID
+            currentMessageId = messageId;
+            
+            // Show modal
+            viewMessageModal.classList.remove('hidden');
+        }
+
+        // Get attachment icon class
+        function getAttachmentIconClass(type) {
+            switch(type) {
+                case 'pdf': return 'fa-file-pdf text-red-500';
+                case 'word': return 'fa-file-word text-blue-500';
+                case 'excel': return 'fa-file-excel text-green-500';
+                case 'image': return 'fa-file-image text-purple-500';
+                default: return 'fa-file text-gray-500';
+            }
+        }
+
+        // View attachment (mock function)
+        function viewAttachment(filename) {
+            alert(`سيتم فتح الملف: ${filename}\n\nفي تطبيق حقيقي، سيتم فتح الملف أو تنزيله.`);
+        }
+
+        // Initialize event listeners
+        function initEventListeners() {
+            // Search functionality
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') performSearch();
+            });
+            
+            // Notifications panel
+            notificationsBtn.addEventListener('click', function() {
+                notificationsPanel.classList.remove('hidden');
+            });
+            
+            closeNotificationsBtn.addEventListener('click', function() {
+                notificationsPanel.classList.add('hidden');
+            });
+            
+            markAllAsReadBtn.addEventListener('click', function() {
+                notifications.forEach(n => n.isRead = true);
+                renderNotifications();
+                notificationsBtn.querySelector('span').classList.add('hidden');
+            });
+            
+            // New message modal
+            newMessageBtn.addEventListener('click', function() {
+                newMessageModal.classList.remove('hidden');
+            });
+            
+            confirmSendMessageBtn.addEventListener('click', sendNewMessage);
+            cancelSendMessageBtn.addEventListener('click', function() {
+                newMessageModal.classList.add('hidden');
+                resetNewMessageForm();
+            });
+            
+            // Message tabs
+            messageTabs.addEventListener('click', function(event) {
+                event.preventDefault();
+                const targetTab = event.target.closest('.message-tab');
+                if (targetTab) {
+                    // Remove active class from all tabs
+                    messageTabs.querySelectorAll('.message-tab').forEach(tab => {
+                        tab.classList.remove('active');
+                        tab.classList.remove('border-indigo-500', 'text-indigo-600');
+                        tab.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                    });
+                    
+                    // Add active class to clicked tab
+                    targetTab.classList.add('active');
+                    targetTab.classList.add('border-indigo-500', 'text-indigo-600');
+                    targetTab.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                    
+                    // Hide all message contents
+                    messageContents.forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Show the content corresponding to the clicked tab
+                    const tabId = targetTab.dataset.tab;
+                    const activeContent = document.querySelector(`#messageContent [data-content="${tabId}"]`);
+                    if (activeContent) {
+                        activeContent.classList.add('active');
+                        renderMessages(tabId);
+                    }
+                }
+            });
+            
+            // Send message from input
+            sendMessageBtn.addEventListener('click', sendQuickMessage);
+            newMessageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') sendQuickMessage();
+            });
+            
+            // View message modal buttons
+            replyMessageBtn.addEventListener('click', replyToMessage);
+            forwardMessageBtn.addEventListener('click', forwardMessage);
+            closeViewMessageBtn.addEventListener('click', function() {
+                viewMessageModal.classList.add('hidden');
+                currentMessageId = null;
+            });
+        }
+
+        // Perform search
+        function performSearch() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            if (searchTerm === '') {
+                // If search is empty, show all messages
+                const activeTab = document.querySelector('#messageTabs .message-tab.active');
+                if (activeTab) {
+                    renderMessages(activeTab.dataset.tab);
+                }
+                return;
+            }
+            
+            // Search in all messages
+            const filteredMessages = {
+                all: messages.all.filter(message => 
+                    message.subject.toLowerCase().includes(searchTerm) || 
+                    message.sender.toLowerCase().includes(searchTerm) ||
+                    message.content.toLowerCase().includes(searchTerm)),
+                inbox: messages.inbox.filter(message => 
+                    message.subject.toLowerCase().includes(searchTerm) || 
+                    message.sender.toLowerCase().includes(searchTerm) ||
+                    message.content.toLowerCase().includes(searchTerm)),
+                sent: messages.sent.filter(message => 
+                    message.subject.toLowerCase().includes(searchTerm) || 
+                    message.sender.toLowerCase().includes(searchTerm) ||
+                    message.content.toLowerCase().includes(searchTerm)),
+                unread: messages.unread.filter(message => 
+                    message.subject.toLowerCase().includes(searchTerm) || 
+                    message.sender.toLowerCase().includes(searchTerm) ||
+                    message.content.toLowerCase().includes(searchTerm))
+            };
+            
+            // Render filtered messages
+            const activeTab = document.querySelector('#messageTabs .message-tab.active');
+            if (activeTab) {
+                renderMessages(activeTab.dataset.tab, filteredMessages);
+            }
+        }
+
+        // Send new message from modal
+        function sendNewMessage() {
+            const recipient = document.getElementById('messageRecipient').value;
+            const subject = document.getElementById('messageSubject').value.trim();
+            const content = document.getElementById('messageContent').value.trim();
+            
+            if (!recipient || !content) {
+                alert('الرجاء إدخال جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // Create new message (in a real app, this would be sent to the server)
+            const newMessage = {
+                id: messages.all.length + 1,
+                sender: "محمد أحمد",
+                senderImage: "https://placehold.co/40x40",
+                time: "الآن",
+                subject: subject || "(بدون موضوع)",
+                content: content,
+                isUnread: false,
+                type: "sent",
+                attachments: [] // In a real app, this would handle file uploads
+            };
+            
+            // Add to messages (in a real app, this would be a server request)
+            messages.all.unshift(newMessage);
+            messages.sent.unshift(newMessage);
+            
+            // Refresh messages
+            const activeTab = document.querySelector('#messageTabs .message-tab.active');
+            if (activeTab) {
+                renderMessages(activeTab.dataset.tab);
+            }
+            
+            // Close modal and reset form
+            newMessageModal.classList.add('hidden');
+            resetNewMessageForm();
+            
+            // Show success message
+            alert('تم إرسال الرسالة بنجاح');
+        }
+
+        // Send quick message from input
+        function sendQuickMessage() {
+            const content = newMessageInput.value.trim();
+            if (!content) {
+                alert('الرجاء كتابة رسالة لإرسالها');
+                return;
+            }
+            
+            // In a real app, this would need a recipient selection
+            alert('في تطبيق حقيقي، سيتم اختيار المرسل إليه أولاً');
+            
+            // Clear input
+            newMessageInput.value = '';
+        }
+
+        // Reply to message
+        function replyToMessage() {
+            if (!currentMessageId) return;
+            
+            const message = messages.all.find(m => m.id === currentMessageId);
+            if (!message) return;
+            
+            // Fill the new message form with reply info
+            document.getElementById('messageRecipient').value = message.sender;
+            document.getElementById('messageSubject').value = `رد: ${message.subject}`;
+            document.getElementById('messageContent').value = `\n\n--- في ${message.time} كتب ${message.sender} ---\n${message.content}`;
+            
+            // Show new message modal
+            viewMessageModal.classList.add('hidden');
+            newMessageModal.classList.remove('hidden');
+        }
+
+        // Forward message
+        function forwardMessage() {
+            if (!currentMessageId) return;
+            
+            const message = messages.all.find(m => m.id === currentMessageId);
+            if (!message) return;
+            
+            // Fill the new message form with forward info
+            document.getElementById('messageSubject').value = `تحويل: ${message.subject}`;
+            document.getElementById('messageContent').value = `\n\n--- رسالة محولة من ${message.sender} ---\n${message.content}`;
+            
+            // Show new message modal
+            viewMessageModal.classList.add('hidden');
+            newMessageModal.classList.remove('hidden');
+        }
+
+        // Reset new message form
+        function resetNewMessageForm() {
+            document.getElementById('messageRecipient').value = '';
+            document.getElementById('messageSubject').value = '';
+            document.getElementById('messageContent').value = '';
+            document.getElementById('messageAttachments').value = '';
+        }
+
+        // Render notifications
+        function renderNotifications() {
+            notificationsList.innerHTML = '';
+            
+            notifications.forEach(notification => {
+                const notificationItem = document.createElement('li');
+                notificationItem.className = `py-4 ${notification.isRead ? '' : 'bg-blue-50'}`;
+                notificationItem.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 pt-1">
+                            <i class="fas fa-bell text-gray-400"></i>
+                        </div>
+                        <div class="flex-1 mr-4">
+                            <div class="flex justify-between">
+                                <h4 class="text-sm font-medium text-gray-900">${notification.title}</h4>
+                                <span class="text-xs text-gray-500">${notification.time}</span>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-1">${notification.content}</p>
+                        </div>
+                    </div>
+                `;
+                
+                notificationsList.appendChild(notificationItem);
+            });
+        }
+    </script>
+</body>
+</html>

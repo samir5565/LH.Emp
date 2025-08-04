@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المهام اليومية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --background-color: #f5f5f5;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --hover-color: #2980b9;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+        }
+        
+        body {
+            font-family: "Cairo", sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            direction: ltr;
+        }
+        
+        .logo {
+            height: 50px;
+        }
+        
+        .taskbar {
+            direction: rtl;
+        }
+        
+        .taskbar ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+        
+        .taskbar li {
+            margin-left: 20px;
+        }
+        
+        .taskbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .taskbar a:hover, .taskbar .active a {
+            background-color: var(--secondary-color);
+        }
+        
+        .lang-switcher {
+            color: white;
+            margin-right: 20px;
+        }
+        
+        .tasks-container {
+            max-width: 1800px;
+            margin: 10px auto;
+            padding: 10px;
+        }
+        
+        .task-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            direction: rtl;
+        }
+        
+        .search-bar {
+            display: flex;
+        }
+        
+        .search-bar input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            width: 300px;
+        }
+        
+        .search-bar button {
+            padding: 0 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+        
+        .add-task {
+            padding: 10px 20px;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .clear-tasks {
+            padding: 10px 20px;
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .tasks-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            table-layout: fixed;
+            font-size: 0.9em;
+        }
+        
+        .tasks-table th, .tasks-table td {
+            padding: 8px 10px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+            word-wrap: break-word;
+        }
+        
+        .tasks-table th {
+            background-color: var(--primary-color);
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        
+        .tasks-table tr:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .attachment-link {
+            color: var(--secondary-color);
+            text-decoration: none;
+            display: block;
+            margin: 2px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            margin: 0 3px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .edit-btn {
+            background-color: var(--secondary-color);
+        }
+        
+        .delete-btn {
+            background-color: var(--danger-color);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 25px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .close {
+            color: #aaa;
+            float: left;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            text-align: left;
+            margin-top: 20px;
+        }
+        
+        .submit-btn {
+            padding: 10px 20px;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 8px;
+            background-color: var(--primary-color);
+            color: white;
+            margin-top: 20px;
+        }
+
+        /* تحديد عرض الأعمدة */
+        .tasks-table th:nth-child(1), 
+        .tasks-table td:nth-child(1) {
+            width: 100px; /* التاريخ */
+        }
+
+        .tasks-table th:nth-child(2), 
+        .tasks-table td:nth-child(2) {
+            width: 100px; /* اسم الموظف */
+        }
+
+        .tasks-table th:nth-child(3), 
+        .tasks-table td:nth-child(3) {
+            width: 200px; /* اسم العميل */
+        }
+
+        .tasks-table th:nth-child(4), 
+        .tasks-table td:nth-child(4) {
+            width: 150px; /* جهة المهمة */
+        }
+
+        .tasks-table th:nth-child(5), 
+        .tasks-table td:nth-child(5) {
+            width: 300px; /* العمل المطلوب */
+        }
+
+        .tasks-table th:nth-child(6), 
+        .tasks-table td:nth-child(6) {
+            width: 80px; /* قيمة الرسوم */
+        }
+
+        .tasks-table th:nth-child(7), 
+        .tasks-table td:nth-child(7) {
+            width: 90px; /* طريقة الدفع */
+        }
+
+        .tasks-table th:nth-child(8), 
+        .tasks-table td:nth-child(8) {
+            width: 150px; /* الملاحظات */
+        }
+
+        .tasks-table th:nth-child(9), 
+        .tasks-table td:nth-child(9) {
+            width: 100px; /* المرفق 1 */
+        }
+
+        .tasks-table th:nth-child(10), 
+        .tasks-table td:nth-child(10) {
+            width: 100px; /* المرفق 2 */
+        }
+
+        .tasks-table th:nth-child(11), 
+        .tasks-table td:nth-child(11) {
+            width: 100px; /* المرفق 3 */
+        }
+
+        .tasks-table th:nth-child(12), 
+        .tasks-table td:nth-child(12) {
+            width: 90px; /* الإجراءات */
+        }
+
+        /* نمط لحقل إدخال كلمة المرور في حذف المهام */
+        .password-prompt {
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .password-prompt input {
+            margin: 10px 0;
+            padding: 8px;
+            width: 80%;
+        }
+
+        .password-prompt button {
+            margin: 5px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .password-prompt .confirm-btn {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .password-prompt .cancel-btn {
+            background-color: #ccc;
+        }
+
+        .no-attachment {
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-container">
+            <img src="logo.png" alt="شعار الشركة" class="logo">
+        </div>
+        <nav class="taskbar">
+            <ul>
+                <li class="active"><a href="003clients-list.htm"><i class="fas fa-users"></i>العملاء</a></li>
+                <li><a href="005office Tasks.html"><i class="fas fa-tasks"></i>بيان أعمال المكتب</a></li>
+                <li><a href="006tasks.html"><i class="fas fa-tasks"></i> المهام اليومية</a></li>
+                <li><a href="007messages.html"><i class="fas fa-tasks"></i>الرسائل</a></li>
+                <li><a href="008reports.html"><i class="fas fa-tasks"></i>التقارير</a></li>                
+                <li><a href="009settings.html"><i class="fas fa-tasks"></i>الإعدادات</a></li>                
+            </ul>
+        </nav>
+    </div>
+    
+    <div class="tasks-container">
+        <div class="task-controls">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="ابحث في المهام...">
+                <button onclick="searchTasks()"><i class="fas fa-search"></i></button>
+            </div>
+            <div>
+                <button class="clear-tasks" onclick="clearAllTasks()">
+                    <i class="fas fa-trash"></i> حذف الكل
+                </button>
+                <button class="add-task" onclick="showAddForm()">
+                    <i class="fas fa-plus"></i> إضافة بيان جديد
+                </button>
+            </div>
+        </div>
+        
+        <table class="tasks-table">
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>اسم الموظف</th>
+                    <th>اسم العميل</th>
+                    <th>جهة المهمة</th>
+                    <th>العمل المطلوب</th>
+                    <th>قيمة الرسوم</th>
+                    <th>طريقة الدفع</th>
+                    <th>الملاحظات</th>
+                    <th>المرفق 1</th>
+                    <th>المرفق 2</th>
+                    <th>المرفق 3</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="tasksTableBody">
+                <!-- سيتم ملء المهام عبر JavaScript -->
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- نموذج إضافة/تعديل مهمة -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideAddForm()">&times;</span>
+            <h2 id="modalTitle">إضافة بيان مهمة جديد</h2>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label for="taskDate">التاريخ:</label>
+                    <input type="date" id="taskDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="employeeName">اسم الموظف:</label>
+                    <input type="text" id="employeeName" required>
+                </div>
+                <div class="form-group">
+                    <label for="clientName">اسم العميل:</label>
+                    <input type="text" id="clientName" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskParty">جهة المهمة:</label>
+                    <input type="text" id="taskParty" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">العمل المطلوب إنجازه:</label>
+                    <textarea id="taskDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="feeAmount">قيمة الرسوم:</label>
+                    <input type="number" id="feeAmount" required>
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">طريقة الدفع:</label>
+                    <select id="paymentMethod" required>
+                        <option value="نقدي">نقدي</option>
+                        <option value="فيزا">فيزا</option>
+                        <option value="تحويل بنكي">تحويل بنكي</option>
+                        <option value="شيك">شيك</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notes">الملاحظات:</label>
+                    <textarea id="notes"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="attachment1">المرفق 1:</label>
+                    <input type="file" id="attachment1">
+                </div>
+                <div class="form-group">
+                    <label for="attachment2">المرفق 2:</label>
+                    <input type="file" id="attachment2">
+                </div>
+                <div class="form-group">
+                    <label for="attachment3">المرفق 3:</label>
+                    <input type="file" id="attachment3">
+                </div>
+                <div class="form-group">
+                    <label for="password">رقم المرور:</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نموذج طلب كلمة المرور للحذف -->
+    <div id="deleteModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="password-prompt">
+                <h3>إدخال كلمة المرور</h3>
+                <p>لحذف هذه المهمة، يرجى إدخال كلمة المرور:</p>
+                <input type="password" id="deletePassword" placeholder="كلمة المرور">
+                <div>
+                    <button class="confirm-btn" onclick="confirmDelete()">تأكيد</button>
+                    <button class="cancel-btn" onclick="cancelDelete()">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>جميع الحقوق محفوظة Leadrs-House &copy; 2025</p>
+        <p>Designed by Mohamed & Ahmed Samir</p>
+    </div>
+
+    <script>
+        // كلمة المرور المطلوبة
+        const REQUIRED_PASSWORD = "5565";
+        
+        // بيانات المهام (يتم جلبها من localStorage)
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let currentEditId = null;
+        let taskToDelete = null;
+        
+        // عرض نموذج الإضافة
+        function showAddForm() {
+            document.getElementById('modalTitle').textContent = 'إضافة بيان مهمة جديد';
+            document.getElementById('taskId').value = '';
+            document.getElementById('taskModal').style.display = 'block';
+            document.getElementById('taskForm').reset();
+            currentEditId = null;
+        }
+        
+        // عرض نموذج التعديل
+        function showEditForm(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            
+            document.getElementById('modalTitle').textContent = 'تعديل بيان المهمة';
+            document.getElementById('taskId').value = task.id;
+            document.getElementById('taskDate').value = task.date;
+            document.getElementById('employeeName').value = task.employee;
+            document.getElementById('clientName').value = task.client;
+            document.getElementById('taskParty').value = task.party;
+            document.getElementById('taskDescription').value = task.description;
+            document.getElementById('feeAmount').value = task.fee;
+            document.getElementById('paymentMethod').value = task.payment;
+            document.getElementById('notes').value = task.notes;
+            
+            document.getElementById('taskModal').style.display = 'block';
+            currentEditId = id;
+        }
+        
+        // إخفاء النموذج
+        function hideAddForm() {
+            document.getElementById('taskModal').style.display = 'none';
+            document.getElementById('taskForm').reset();
+        }
+        
+        // إغلاق النموذج عند النقر خارج المحتوى
+        window.onclick = function(event) {
+            const modal = document.getElementById('taskModal');
+            if (event.target == modal) {
+                hideAddForm();
+            }
+            
+            const deleteModal = document.getElementById('deleteModal');
+            if (event.target == deleteModal) {
+                deleteModal.style.display = 'none';
+            }
+        }
+        
+        // معالجة إرسال النموذج
+        document.getElementById('taskForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            if (password !== REQUIRED_PASSWORD) {
+                alert("كلمة المرور غير صحيحة!");
+                return;
+            }
+            
+            // جمع بيانات المرفقات
+            const attachment1 = document.getElementById('attachment1').files[0] ? document.getElementById('attachment1').files[0].name : '';
+            const attachment2 = document.getElementById('attachment2').files[0] ? document.getElementById('attachment2').files[0].name : '';
+            const attachment3 = document.getElementById('attachment3').files[0] ? document.getElementById('attachment3').files[0].name : '';
+            
+            // إنشاء/تعديل المهمة
+            const taskData = {
+                id: currentEditId || Date.now().toString(),
+                date: document.getElementById('taskDate').value,
+                employee: document.getElementById('employeeName').value,
+                client: document.getElementById('clientName').value,
+                party: document.getElementById('taskParty').value,
+                description: document.getElementById('taskDescription').value,
+                fee: document.getElementById('feeAmount').value,
+                payment: document.getElementById('paymentMethod').value,
+                notes: document.getElementById('notes').value,
+                attachments: {
+                    attachment1: attachment1,
+                    attachment2: attachment2,
+                    attachment3: attachment3
+                },
+                createdAt: currentEditId ? tasks.find(t => t.id === currentEditId).createdAt : new Date().toISOString()
+            };
+            
+            if (currentEditId) {
+                // تعديل المهمة الموجودة
+                const index = tasks.findIndex(t => t.id === currentEditId);
+                if (index !== -1) {
+                    tasks[index] = taskData;
+                }
+            } else {
+                // إضافة مهمة جديدة
+                tasks.push(taskData);
+            }
+            
+            // حفظ المهام في localStorage
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            
+            updateTasksTable();
+            hideAddForm();
+            alert(currentEditId ? "تم تعديل المهمة بنجاح!" : "تمت إضافة المهمة بنجاح!");
+        });
+        
+        // طلب حذف مهمة مع التحقق من كلمة المرور
+        function deleteTask(id) {
+            taskToDelete = id;
+            document.getElementById('deleteModal').style.display = 'block';
+            document.getElementById('deletePassword').value = '';
+            document.getElementById('deletePassword').focus();
+        }
+        
+        // تأكيد الحذف بعد التحقق من كلمة المرور
+        function confirmDelete() {
+            const password = document.getElementById('deletePassword').value;
+            if (password !== REQUIRED_PASSWORD) {
+                alert("كلمة المرور غير صحيحة!");
+                return;
+            }
+            
+            tasks = tasks.filter(task => task.id !== taskToDelete);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            updateTasksTable();
+            document.getElementById('deleteModal').style.display = 'none';
+            alert("تم حذف المهمة بنجاح!");
+        }
+        
+        // إلغاء الحذف
+        function cancelDelete() {
+            document.getElementById('deleteModal').style.display = 'none';
+            taskToDelete = null;
+        }
+        
+        // حذف جميع المهام
+        function clearAllTasks() {
+            if (!confirm("هل أنت متأكد من حذف جميع المهام؟ هذا الإجراء لا يمكن التراجع عنه.")) return;
+            
+            const password = prompt("لحذف جميع المهام، يرجى إدخال كلمة المرور:");
+            if (password !== REQUIRED_PASSWORD) {
+                alert("كلمة المرور غير صحيحة!");
+                return;
+            }
+            
+            tasks = [];
+            localStorage.removeItem('tasks');
+            updateTasksTable();
+            alert("تم حذف جميع المهام بنجاح!");
+        }
+        
+        // بحث المهام
+        function searchTasks() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredTasks = tasks.filter(task => 
+                task.employee.toLowerCase().includes(searchTerm) ||
+                task.client.toLowerCase().includes(searchTerm) ||
+                task.party.toLowerCase().includes(searchTerm) ||
+                task.description.toLowerCase().includes(searchTerm)
+            );
+            
+            renderTasksTable(filteredTasks);
+        }
+        
+        // تحديث جدول المهام
+        function updateTasksTable() {
+            renderTasksTable(tasks);
+        }
+        
+        // عرض المهام في الجدول
+        function renderTasksTable(tasksToRender) {
+            const tbody = document.getElementById('tasksTableBody');
+            tbody.innerHTML = '';
+            
+            if (tasksToRender.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="12" style="text-align: center;">لا توجد مهام لعرضها</td>`;
+                tbody.appendChild(row);
+                return;
+            }
+            
+            // ترتيب المهام من الأحدث إلى الأقدم حسب التاريخ
+            const sortedTasks = [...tasksToRender].sort((a, b) => {
+                const dateA = new Date(a.date);
+                const dateB = new Date(b.date);
+                return dateB - dateA;
+            });
+            
+            sortedTasks.forEach(task => {
+                const row = document.createElement('tr');
+                
+                // عرض كل مرفق في خلية منفصلة
+                const attachment1 = task.attachments?.attachment1 || '';
+                const attachment2 = task.attachments?.attachment2 || '';
+                const attachment3 = task.attachments?.attachment3 || '';
+                
+                row.innerHTML = `
+                    <td>${task.date}</td>
+                    <td>${task.employee}</td>
+                    <td>${task.client}</td>
+                    <td>${task.party}</td>
+                    <td>${task.description}</td>
+                    <td>${task.fee}</td>
+                    <td>${task.payment}</td>
+                    <td>${task.notes}</td>
+                    <td>${attachment1 ? `<a href="#" class="attachment-link">${attachment1}</a>` : '<span class="no-attachment">لا يوجد</span>'}</td>
+                    <td>${attachment2 ? `<a href="#" class="attachment-link">${attachment2}</a>` : '<span class="no-attachment">لا يوجد</span>'}</td>
+                    <td>${attachment3 ? `<a href="#" class="attachment-link">${attachment3}</a>` : '<span class="no-attachment">لا يوجد</span>'}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="showEditForm('${task.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteTask('${task.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // التهيئة الأولية عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTasksTable();
+            
+            // إضافة حدث البحث عند الضغط على Enter
+            document.getElementById('searchInput').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    searchTasks();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
